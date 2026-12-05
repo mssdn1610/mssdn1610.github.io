@@ -46,6 +46,17 @@
   .logo svg { width: 31px; height: 31px; }
   h1 { font-size: clamp(22px, 2.5vw, 34px); margin: 0; letter-spacing: .01em; }
   h1 .thin { color: var(--muted); font-weight: 400; }
+  .live-badge {
+    display: inline-flex; align-items: center; gap: 6px; vertical-align: middle;
+    margin-left: 9px; padding: 3px 9px; border-radius: 999px;
+    background: rgba(61,220,151,.12); border: 1px solid rgba(61,220,151,.45);
+    color: #9dffd5; font-size: 11px; font-weight: 700; letter-spacing: .08em;
+  }
+  .live-badge span {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--green);
+    box-shadow: 0 0 9px rgba(61,220,151,.9); animation: livePulse 1.4s ease-in-out infinite;
+  }
+  @keyframes livePulse { 0%,100% { opacity: .45; transform: scale(.85); } 50% { opacity: 1; transform: scale(1); } }
   .tagline { margin: 6px 0 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
   .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
   .btn {
@@ -103,6 +114,9 @@
   .range-btn.active { background: #1d3a34; border-color: #2e8a6e; color: #dcfff2; }
   .range-label { color: var(--muted); font-size: 12px; margin-right: 4px; }
   .custom-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--muted); font-size: 13px; }
+  .zoom-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; color: var(--muted); font-size: 12px; }
+  .zoom-btn { min-width: 36px; font-size: 17px; line-height: 1; padding: 6px 10px; }
+  .zoom-info { color: #7f96aa; margin-left: 3px; }
   .num-input {
     width: 58px; padding: 7px 9px; border-radius: 8px; border: 1px solid #2a3e52;
     background: #0f1a24; color: var(--text); outline: none;
@@ -169,7 +183,7 @@
         </svg>
       </div>
       <div>
-        <h1>TPSGraph <span class="thin">数据查看器</span></h1>
+        <h1>TPSGraph <span class="thin">数据查看器</span><span id="liveBadge" class="live-badge hidden"><span></span>LIVE</span></h1>
         <p class="tagline">把游戏导出的 JSON 拖进来，离线查看服务器 TPS / MSPT 峰值图。数据只在你的浏览器里。</p>
       </div>
     </div>
@@ -210,6 +224,13 @@
       <span class="unit">分</span>
       <button class="btn small" id="applyCustomBtn" type="button">应用</button>
     </div>
+    <div class="zoom-row">
+      <span class="range-label">缩放</span>
+      <button class="range-btn zoom-btn" id="zoomOutBtn" type="button" title="缩小时间轴">−</button>
+      <button class="range-btn zoom-btn" id="zoomInBtn" type="button" title="放大时间轴">＋</button>
+      <button class="range-btn" id="zoomResetBtn" type="button">重置</button>
+      <span class="zoom-info" id="zoomInfo">滚轮缩放 · 按住左键拖动平移</span>
+    </div>
   </section>
 
   <section class="chart-wrap" id="chartWrap">
@@ -218,7 +239,7 @@
   </section>
 
   <footer class="footnote">
-    <div>TPSGraph · 每秒采样 · 鼠标悬停查看时间段与峰值 · 数据不会上传</div>
+    <div>TPSGraph · 每秒采样 · 滚轮缩放 / 拖动平移 · 鼠标悬停查看时间与峰值 · 数据不会上传</div>
     <div class="source-note" id="sourceNote">数据源：等待文件</div>
   </footer>
 </div>
@@ -242,9 +263,16 @@
   const customHours = document.getElementById("customHours");
   const customMinutes = document.getElementById("customMinutes");
   const applyCustomBtn = document.getElementById("applyCustomBtn");
+  const zoomOutBtn = document.getElementById("zoomOutBtn");
+  const zoomInBtn = document.getElementById("zoomInBtn");
+  const zoomResetBtn = document.getElementById("zoomResetBtn");
+  const zoomInfo = document.getElementById("zoomInfo");
   const statusEl = document.getElementById("status");
   const statusText = document.getElementById("statusText");
   const sourceNote = document.getElementById("sourceNote");
+  const liveBadge = document.getElementById("liveBadge");
+  const params = new URLSearchParams(location.search);
+  const liveMode = params.get("live") === "1";
 
   const W = 1600;
   const H = 900;
@@ -264,10 +292,18 @@
   let serverName = "";
   let rangeMode = "3600";
   let activeRange = 3600;
-  let rangeEnd = 0;
+  let viewStart = 0;
+  let viewEnd = 0;
+  let userZoomed = false;
   let chartState = null;
   let hoverIndex = -1;
   let drawQueued = false;
+  let dragging = false;
+  let dragStartX = 0;
+  let dragStartViewStart = 0;
+  let dragStartViewEnd = 0;
+  let liveSource = null;
+  let liveFollow = true;
 
   const tpsColor = (tps) => tps >= 19 ? COLORS.green : tps >= 17 ? "#7ed957" : tps >= 14 ? COLORS.yellow : tps >= 8 ? COLORS.orange : COLORS.red;
   const fmt = (v, digits = 1) => (Number.isFinite(v) ? v.toFixed(digits) : "--");
@@ -347,7 +383,6 @@
     allSamples = parsed;
     fileName = name || "未命名数据";
     serverName = (payload && !Array.isArray(payload) && payload.server) ? String(payload.server) : "";
-    rangeEnd = parsed[parsed.length - 1].t;
     const hint = Number(payload && !Array.isArray(payload) ? payload.rangeHint : 0) || 3600;
     rangeMode = String(hint);
     if (!["60", "300", "600", "1800", "3600"].includes(rangeMode)) {
@@ -370,19 +405,108 @@
     return Number(mode) || 3600;
   }
 
+  function dataStart() {
+    return allSamples.length ? allSamples[0].t : 0;
+  }
+
+  function dataEnd() {
+    return allSamples.length ? allSamples[allSamples.length - 1].t : 0;
+  }
+
+  function dataSpan() {
+    return Math.max(1, dataEnd() - dataStart());
+  }
+
+  function minViewSpan() {
+    return Math.min(10, dataSpan());
+  }
+
+  function refreshViewSamples() {
+    samples = allSamples.filter((sample) => sample.t >= viewStart && sample.t <= viewEnd);
+  }
+
+  function applyView(start, end, manualZoom, redraw = true) {
+    const totalSpan = dataSpan();
+    const span = Math.max(minViewSpan(), Math.min(totalSpan, end - start));
+    const first = dataStart();
+    const last = dataEnd();
+    let nextStart = start;
+    if (nextStart < first) nextStart = first;
+    if (nextStart + span > last) nextStart = last - span;
+    nextStart = Math.max(first, nextStart);
+    viewStart = nextStart;
+    viewEnd = Math.min(last, nextStart + span);
+    userZoomed = !!manualZoom && span < totalSpan - 0.5;
+    hoverIndex = -1;
+    tooltip.classList.remove("show");
+    refreshViewSamples();
+    updateZoomInfo();
+    updateRangeButtons();
+    if (redraw) {
+      draw();
+      drawStatTexts();
+    }
+  }
+
   function applyRangeMode(mode, redraw = true) {
     rangeMode = mode;
     activeRange = rangeSeconds(mode);
-    const end = allSamples.length ? allSamples[allSamples.length - 1].t : 0;
-    samples = allSamples.filter((sample) => sample.t > end - activeRange && sample.t <= end);
+    liveFollow = true;
+    const end = dataEnd();
+    const start = end - Math.min(activeRange, dataSpan());
     customRow.classList.toggle("hidden", mode !== "custom");
-    updateRangeButtons();
-    if (redraw) draw();
+    applyView(start, end, false, redraw);
+  }
+
+  function zoomTime(factor, anchor) {
+    if (!allSamples.length) return;
+    if (liveMode) liveFollow = false;
+    const span = Math.max(1, viewEnd - viewStart);
+    const totalSpan = dataSpan();
+    let nextSpan = Math.max(minViewSpan(), Math.min(totalSpan, span * factor));
+    if (Math.abs(nextSpan - totalSpan) < 0.5) nextSpan = totalSpan;
+    const ratio = Math.max(0, Math.min(1, (anchor - viewStart) / span));
+    let nextStart = anchor - ratio * nextSpan;
+    applyView(nextStart, nextStart + nextSpan, true, true);
+  }
+
+  function panTime(deltaSeconds) {
+    if (!allSamples.length) return;
+    if (liveMode) liveFollow = false;
+    applyView(viewStart + deltaSeconds, viewEnd + deltaSeconds, true, true);
+  }
+
+  function updateZoomInfo() {
+    if (!allSamples.length) {
+      zoomInfo.textContent = "滚轮缩放 · 按住左键拖动平移";
+      return;
+    }
+    const span = Math.max(1, Math.round(viewEnd - viewStart));
+    const windowText = `窗口 ${timeFull(viewStart)} – ${timeFull(viewEnd)} · ${formatDuration(span)}`;
+    if (liveMode && !liveFollow) {
+      zoomInfo.textContent = `实时已暂停跟随 · ${windowText} · 点“重置”恢复实时`;
+    } else if (liveMode) {
+      zoomInfo.textContent = `实时跟随 · ${windowText} · 滚轮缩放会暂停跟随`;
+    } else if (userZoomed) {
+      zoomInfo.textContent = `${windowText} · 滚轮继续缩放 / 拖动平移`;
+    } else {
+      zoomInfo.textContent = "滚轮缩放 · 按住左键拖动平移";
+    }
+  }
+
+  function formatDuration(seconds) {
+    const total = Math.max(1, Math.round(seconds));
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
+    if (h > 0) return `${h} 小时 ${m} 分钟`;
+    if (m > 0) return `${m} 分 ${s} 秒`;
+    return `${s} 秒`;
   }
 
   function updateRangeButtons() {
     rangeRow.querySelectorAll(".range-btn").forEach((button) => {
-      button.classList.toggle("active", button.dataset.range === rangeMode);
+      button.classList.toggle("active", !userZoomed && button.dataset.range === rangeMode);
     });
   }
 
@@ -417,13 +541,14 @@
   }
 
   function bucketize() {
+    const start = viewStart;
+    const end = viewEnd;
+    const span = Math.max(1, end - start);
     if (samples.length === 0) {
-      return { buckets: [], bucketSeconds: 1, start: rangeEnd - activeRange, end: rangeEnd, axis: 100 };
+      return { buckets: [], bucketSeconds: 1, start, end, axis: 100 };
     }
-    const end = samples[samples.length - 1].t;
-    const start = end - activeRange;
-    const rawBucket = Math.max(1, Math.ceil(activeRange / MAX_BUCKETS));
-    const bucketCount = Math.max(1, Math.ceil(activeRange / rawBucket));
+    const rawBucket = Math.max(1, Math.ceil(span / MAX_BUCKETS));
+    const bucketCount = Math.max(1, Math.ceil(span / rawBucket));
     const buckets = Array.from({ length: bucketCount }, (_, index) => ({
       start: start + index * rawBucket,
       end: Math.min(end, start + (index + 1) * rawBucket - 1),
@@ -467,9 +592,12 @@
     ctx.font = '700 34px "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif';
     ctx.fillText("服务器 TPS / MSPT 峰值图", 64, 66);
 
-    const rangeText = rangeMode === "all" ? "全部数据" : rangeMode === "custom"
-      ? `最近 ${Math.floor(activeRange / 3600)} 小时 ${Math.round((activeRange % 3600) / 60)} 分钟`
-      : `最近 ${labelForRange(activeRange)}`;
+    const visibleSpan = Math.max(1, viewEnd - viewStart);
+    const rangeText = userZoomed
+      ? `缩放窗口 ${timeFull(viewStart)} – ${timeFull(viewEnd)}（${formatDuration(visibleSpan)}）`
+      : rangeMode === "all" ? "全部数据" : rangeMode === "custom"
+        ? `最近 ${Math.floor(activeRange / 3600)} 小时 ${Math.round((activeRange % 3600) / 60)} 分钟`
+        : `最近 ${labelForRange(activeRange)}`;
     ctx.fillStyle = COLORS.muted;
     ctx.font = '400 17px "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif';
     const subtitle = `范围：${rangeText}    数据源：${sourceSummary()}    文件：${fileName}${serverName ? "    服务器：" + serverName : ""}`;
@@ -815,6 +943,67 @@
     });
   }
 
+  function appendLiveSample(raw) {
+    const sample = normalizeSample(raw);
+    if (!sample) return;
+    if (!allSamples.length) {
+      liveFollow = true;
+      ingest({ server: serverName || "实时数据", rangeHint: 600, samples: [raw] }, "实时数据");
+      setStatus(`实时已连接 · ${serverName || "服务器"} · 每秒更新`);
+      return;
+    }
+    const lastT = allSamples[allSamples.length - 1].t;
+    if (sample.t <= lastT) return;
+    allSamples.push(sample);
+    if (!liveFollow) {
+      return;
+    }
+    const span = Math.max(1, viewEnd - viewStart);
+    viewEnd = sample.t;
+    viewStart = rangeMode === "all" ? dataStart() : Math.max(dataStart(), viewEnd - span);
+    refreshViewSamples();
+    updateZoomInfo();
+    draw();
+    drawStatTexts();
+  }
+
+  function connectLive() {
+    liveBadge.classList.remove("hidden");
+    setStatus("正在连接实时数据…");
+    liveSource = new EventSource("/api/stream");
+    liveSource.addEventListener("snapshot", (event) => {
+      try {
+        const payload = JSON.parse(event.data);
+        liveFollow = true;
+        if (Array.isArray(payload.samples) && payload.samples.length > 0) {
+          ingest({ ...payload, rangeHint: 600 }, "实时数据");
+          requestAnimationFrame(() => {
+            draw();
+            drawStatTexts();
+          });
+          setStatus(`实时已连接 · ${payload.server || "服务器"} · 每秒更新`);
+          document.title = `TPSGraph 实时 · ${payload.server || "Minecraft"}`;
+        } else {
+          serverName = payload.server || "";
+          setStatus("实时已连接，等待游戏开始上传…");
+        }
+      } catch (error) {
+        setStatus("实时数据格式错误：" + error.message, true);
+      }
+    });
+    liveSource.addEventListener("sample", (event) => {
+      try {
+        const payload = JSON.parse(event.data);
+        appendLiveSample(payload.sample || payload);
+      } catch (error) {
+        setStatus("实时数据格式错误：" + error.message, true);
+      }
+    });
+    liveSource.onerror = () => {
+      setStatus("实时连接断开，正在自动重连…", true);
+    };
+  }
+
   function exportPng() {
     canvas.toBlob((blob) => {
       if (!blob) return;
@@ -855,16 +1044,72 @@
   applyCustomBtn.addEventListener("click", () => {
     rangeMode = "custom";
     activeRange = rangeSeconds("custom");
-    const end = allSamples.length ? allSamples[allSamples.length - 1].t : 0;
-    samples = allSamples.filter((sample) => sample.t > end - activeRange && sample.t <= end);
+    const end = dataEnd();
+    const start = end - Math.min(activeRange, dataSpan());
+    liveFollow = true;
     customRow.classList.remove("hidden");
-    updateRangeButtons();
-    draw();
-    drawStatTexts();
+    applyView(start, end, false, true);
   });
 
-  canvas.addEventListener("mousemove", showTooltip);
-  canvas.addEventListener("mouseleave", hideTooltip);
+  zoomInBtn.addEventListener("click", () => {
+    if (!allSamples.length) return;
+    zoomTime(0.68, (viewStart + viewEnd) / 2);
+  });
+  zoomOutBtn.addEventListener("click", () => {
+    if (!allSamples.length) return;
+    zoomTime(1.45, (viewStart + viewEnd) / 2);
+  });
+  zoomResetBtn.addEventListener("click", () => {
+    if (!allSamples.length) return;
+    applyRangeMode(rangeMode, true);
+  });
+
+  canvas.addEventListener("wheel", (event) => {
+    if (!allSamples.length) return;
+    event.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width * W;
+    const plotL = 148;
+    const plotR = 1448;
+    const ratio = Math.max(0, Math.min(1, (x - plotL) / (plotR - plotL)));
+    const anchor = viewStart + ratio * Math.max(1, viewEnd - viewStart);
+    zoomTime(event.deltaY < 0 ? 0.78 : 1.28, anchor);
+  }, { passive: false });
+
+  canvas.addEventListener("mousedown", (event) => {
+    if (event.button !== 0 || !allSamples.length) return;
+    event.preventDefault();
+    dragging = true;
+    if (liveMode) liveFollow = false;
+    dragStartX = event.clientX;
+    dragStartViewStart = viewStart;
+    dragStartViewEnd = viewEnd;
+    canvas.style.cursor = "grabbing";
+    hideTooltip();
+  });
+
+  window.addEventListener("mousemove", (event) => {
+    if (!dragging || !allSamples.length) return;
+    const rect = canvas.getBoundingClientRect();
+    const dx = event.clientX - dragStartX;
+    const span = Math.max(1, dragStartViewEnd - dragStartViewStart);
+    const delta = -dx / rect.width * span;
+    applyView(dragStartViewStart + delta, dragStartViewEnd + delta, true, true);
+  });
+
+  window.addEventListener("mouseup", () => {
+    if (!dragging) return;
+    dragging = false;
+    canvas.style.cursor = "crosshair";
+  });
+
+  canvas.addEventListener("mousemove", (event) => {
+    if (dragging) return;
+    showTooltip(event);
+  });
+  canvas.addEventListener("mouseleave", () => {
+    if (!dragging) hideTooltip();
+  });
 
   ["dragenter", "dragover"].forEach((name) => {
     dropzone.addEventListener(name, (event) => {
@@ -900,7 +1145,9 @@
   drawStatTexts();
   setStatus("等待数据文件…");
 
-  if (new URLSearchParams(location.search).get("demo") === "1") {
+  if (liveMode) {
+    connectLive();
+  } else if (params.get("demo") === "1") {
     makeDemo();
   }
 })();
