@@ -1,1156 +1,1009 @@
-<!doctype html>
-<html lang="zh-CN">
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TPSGraph 数据查看器</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>工具大全 · 精选实用网站导航</title>
 <style>
-  :root {
-    --bg: #0b1118;
-    --panel: #141d28;
-    --panel-2: #192433;
-    --border: #2a3a4d;
-    --text: #e7eef6;
-    --muted: #91a6ba;
-    --green: #3ddc97;
-    --blue: #56ccf2;
-    --orange: #f2994a;
-    --yellow: #f2c94c;
-    --red: #eb5757;
-  }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; min-height: 100%; }
-  body {
-    background:
-      radial-gradient(1100px 700px at 8% -10%, rgba(61, 220, 151, .12), transparent 62%),
-      radial-gradient(900px 600px at 100% 0%, rgba(86, 204, 242, .10), transparent 60%),
-      linear-gradient(180deg, #0a1017, #0d1620 45%, #0a1119);
-    color: var(--text);
-    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Segoe UI", system-ui, sans-serif;
-    min-height: 100vh;
-  }
-  button, input { font: inherit; }
-  button { cursor: pointer; }
-  .page { width: min(1480px, calc(100% - 36px)); margin: 0 auto; padding: 28px 0 34px; }
-  .hero {
-    display: flex; justify-content: space-between; align-items: flex-start; gap: 20px;
-    margin-bottom: 18px;
-  }
-  .brand { display: flex; align-items: center; gap: 14px; }
-  .logo {
-    width: 52px; height: 52px; border-radius: 14px; flex: 0 0 auto;
-    background: linear-gradient(145deg, #1a2936, #0e171f);
-    border: 1px solid #2c4055; display: grid; place-items: center;
-    box-shadow: 0 12px 26px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.06);
-  }
-  .logo svg { width: 31px; height: 31px; }
-  h1 { font-size: clamp(22px, 2.5vw, 34px); margin: 0; letter-spacing: .01em; }
-  h1 .thin { color: var(--muted); font-weight: 400; }
-  .live-badge {
-    display: inline-flex; align-items: center; gap: 6px; vertical-align: middle;
-    margin-left: 9px; padding: 3px 9px; border-radius: 999px;
-    background: rgba(61,220,151,.12); border: 1px solid rgba(61,220,151,.45);
-    color: #9dffd5; font-size: 11px; font-weight: 700; letter-spacing: .08em;
-  }
-  .live-badge span {
-    width: 7px; height: 7px; border-radius: 50%; background: var(--green);
-    box-shadow: 0 0 9px rgba(61,220,151,.9); animation: livePulse 1.4s ease-in-out infinite;
-  }
-  @keyframes livePulse { 0%,100% { opacity: .45; transform: scale(.85); } 50% { opacity: 1; transform: scale(1); } }
-  .tagline { margin: 6px 0 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
-  .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
-  .btn {
-    border: 1px solid #2b4053; background: #172331; color: var(--text);
-    border-radius: 10px; padding: 10px 16px; transition: .18s ease;
-    box-shadow: 0 5px 16px rgba(0,0,0,.12);
-  }
-  .btn:hover { border-color: #3b5a72; background: #1c2b3c; transform: translateY(-1px); }
-  .btn.primary {
-    background: linear-gradient(135deg, #1f6b53, #174a42); border-color: #2f8c70;
-    color: #eafff8;
-  }
-  .btn.primary:hover { background: linear-gradient(135deg, #257d60, #1b5a4f); }
-  .btn.ghost { background: transparent; }
-  .btn.small { padding: 7px 11px; border-radius: 8px; font-size: 13px; }
-
-  .dropzone {
-    border: 1.5px dashed #35506a; border-radius: 16px; background: rgba(18, 29, 41, .60);
-    min-height: 118px; display: flex; align-items: center; justify-content: center; gap: 18px;
-    padding: 22px; transition: .2s ease; cursor: pointer; position: relative; overflow: hidden;
-  }
-  .dropzone::after {
-    content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(90deg, transparent, rgba(61,220,151,.05), transparent);
-    transform: translateX(-100%); transition: transform .6s ease;
-  }
-  .dropzone:hover { border-color: #4a7b9a; background: rgba(23, 38, 54, .72); }
-  .dropzone:hover::after { transform: translateX(100%); }
-  .dropzone.dragover { border-color: var(--green); background: rgba(23, 55, 47, .55); }
-  .drop-icon {
-    width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center;
-    background: #142532; border: 1px solid #2f4b63; color: var(--green); font-size: 25px;
-  }
-  .drop-title { font-size: 16px; font-weight: 600; }
-  .drop-sub { color: var(--muted); font-size: 13px; margin-top: 5px; }
-  .status {
-    min-height: 22px; color: var(--muted); font-size: 13px; padding: 9px 2px 0;
-    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-  }
-  .status.error { color: #ff8f8f; }
-  .status .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 9px rgba(61,220,151,.75); }
-  .file-chip {
-    display: inline-flex; align-items: center; gap: 7px; border: 1px solid #283a4c;
-    background: #111c27; color: #bcd0df; border-radius: 999px; padding: 4px 10px; font-size: 12px;
-  }
-  .hidden { display: none !important; }
-
-  .controls { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
-  .range-row { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
-  .range-btn {
-    border: 1px solid #2a3d50; background: #121e2a; color: #b9c9d8;
-    border-radius: 9px; padding: 8px 13px; font-size: 13px; transition: .15s ease;
-  }
-  .range-btn:hover { border-color: #41617b; color: #fff; }
-  .range-btn.active { background: #1d3a34; border-color: #2e8a6e; color: #dcfff2; }
-  .range-label { color: var(--muted); font-size: 12px; margin-right: 4px; }
-  .custom-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--muted); font-size: 13px; }
-  .zoom-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; color: var(--muted); font-size: 12px; }
-  .zoom-btn { min-width: 36px; font-size: 17px; line-height: 1; padding: 6px 10px; }
-  .zoom-info { color: #7f96aa; margin-left: 3px; }
-  .num-input {
-    width: 58px; padding: 7px 9px; border-radius: 8px; border: 1px solid #2a3e52;
-    background: #0f1a24; color: var(--text); outline: none;
-  }
-  .num-input:focus { border-color: #3b8d73; box-shadow: 0 0 0 3px rgba(61,220,151,.10); }
-  .unit { color: var(--muted); }
-
-  .stats { margin-top: 14px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-  .stat {
-    background: linear-gradient(180deg, rgba(25,37,50,.92), rgba(17,27,38,.92));
-    border: 1px solid #243548; border-radius: 12px; padding: 12px 14px;
-    position: relative; overflow: hidden;
-  }
-  .stat::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 2px; background: var(--accent, var(--green)); }
-  .stat .k { color: var(--muted); font-size: 12px; margin-left: 8px; }
-  .stat .v { margin: 5px 0 0 8px; font-size: clamp(19px, 2vw, 28px); font-weight: 700; color: var(--accent, var(--green)); line-height: 1.15; }
-  .stat .v small { font-size: .55em; font-weight: 500; color: var(--muted); margin-left: 3px; }
-
-  .chart-wrap {
-    position: relative; margin-top: 14px; border-radius: 16px; overflow: hidden;
-    background: #101923; border: 1px solid #223346; box-shadow: 0 18px 48px rgba(0,0,0,.24);
-  }
-  canvas { display: block; width: 100%; height: auto; cursor: crosshair; }
-  .tooltip {
-    display: none; position: absolute; pointer-events: none; z-index: 50; min-width: 190px;
-    background: #0a1118; border: 1px solid #3b556b; border-radius: 10px;
-    padding: 10px 12px; box-shadow: 0 12px 28px rgba(0,0,0,.38); color: #dbe8f2;
-    font-size: 12px; line-height: 1.65;
-  }
-  .tooltip.show { display: block; }
-  .tooltip .tt-time { color: #fff; font-weight: 600; margin-bottom: 4px; }
-  .tooltip .tt-row { display: flex; justify-content: space-between; gap: 18px; }
-  .tooltip .tt-row span:last-child { color: #fff; }
-  .tooltip .tps { color: var(--green); }
-  .tooltip .mspt { color: var(--orange); }
-  .tooltip .tt-note { color: var(--muted); margin-top: 4px; font-size: 11px; }
-
-  footer.footnote { color: #6f8398; font-size: 12px; line-height: 1.7; margin-top: 14px; display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
-  .source-note { color: #9ab0c2; }
-  @media (max-width: 900px) {
-    .stats { grid-template-columns: repeat(2, 1fr); }
-    .hero { flex-direction: column; }
-    .hero-actions { justify-content: flex-start; }
-  }
-  @media (max-width: 520px) {
-    .page { width: calc(100% - 22px); padding-top: 18px; }
-    .dropzone { flex-direction: column; text-align: center; }
-    .stats { grid-template-columns: 1fr 1fr; }
-  }
+:root{
+  --bg:#f6f7fb; --panel:#ffffff; --text:#1a1c23; --muted:#6b7280;
+  --border:#e7e9f0; --accent:#4f6ef7; --accent-soft:#eef1ff;
+  --card:#ffffff; --card-hover:#fbfbff; --shadow:0 1px 3px rgba(20,25,50,.06);
+  --tag:#f1f3f9; --free:#16a34a; --freemium:#d97706; --paid:#7c3aed;
+}
+[data-theme="dark"]{
+  --bg:#0e1017; --panel:#161925; --text:#e8eaf2; --muted:#9aa1b4;
+  --border:#252a3a; --accent:#7d92ff; --accent-soft:#1c2340;
+  --card:#161925; --card-hover:#1b2030; --shadow:0 1px 3px rgba(0,0,0,.4);
+  --tag:#222738; --free:#4ade80; --freemium:#fbbf24; --paid:#c4b5fd;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--text);transition:background .25s,color .25s;}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px}
+header.top{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--border);}
+.brand{display:flex;align-items:center;gap:14px;padding:16px 0 10px;flex-wrap:wrap}
+.logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#8b5cf6);
+  display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:18px}
+.title{font-size:20px;font-weight:800}
+.subtitle{font-size:13px;color:var(--muted)}
+.spacer{flex:1}
+.theme-btn{cursor:pointer;border:1px solid var(--border);background:var(--bg);color:var(--text);
+  border-radius:9px;padding:8px 12px;font-size:13px}
+.search{display:flex;gap:10px;padding-bottom:14px;flex-wrap:wrap}
+.search input{flex:1;min-width:220px;padding:11px 14px;border:1px solid var(--border);border-radius:10px;
+  background:var(--bg);color:var(--text);font-size:14px;outline:none}
+.search input:focus{border-color:var(--accent)}
+.toolbar{padding:14px 0 4px;display:flex;flex-direction:column;gap:10px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{cursor:pointer;border:1px solid var(--border);background:var(--panel);color:var(--muted);
+  padding:6px 13px;border-radius:20px;font-size:13px;white-space:nowrap;transition:.15s}
+.chip-label{font-size:13px;font-weight:600;color:var(--text);align-self:center;margin-right:2px}
+.chip:hover{color:var(--text)}
+.chip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.chip.price.active{background:#111827;border-color:#111827}
+[data-theme="dark"] .chip.price.active{background:#e8eaf2;color:#111827;border-color:#e8eaf2}
+.meta{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px;padding:6px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));gap:14px;padding:6px 0 40px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;
+  box-shadow:var(--shadow);display:flex;flex-direction:column;gap:9px;transition:.15s}
+.card:hover{background:var(--card-hover);transform:translateY(-2px);border-color:var(--accent)}
+.card .head{display:flex;align-items:center;gap:11px}
+.fav{width:40px;height:40px;border-radius:10px;flex:none;position:relative;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:800;color:#fff;font-size:16px}
+.fav .fi{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:6px;
+  background:#fff;border-radius:10px}
+[data-theme="dark"] .fav .fi{background:#f2f3f7}
+.card .name{font-weight:700;font-size:15px;line-height:1.2;word-break:break-word}
+.card .domain{font-size:12px;color:var(--muted)}
+.card .desc{font-size:13px;color:var(--muted);line-height:1.5;flex:1}
+.card .foot{display:flex;align-items:center;justify-content:space-between;margin-top:2px}
+.badge{font-size:11px;padding:3px 8px;border-radius:6px;font-weight:600}
+.badge.free{color:var(--free);background:color-mix(in srgb,var(--free) 14%,transparent)}
+.badge.freemium{color:var(--freemium);background:color-mix(in srgb,var(--freemium) 14%,transparent)}
+.badge.paid{color:var(--paid);background:color-mix(in srgb,var(--paid) 14%,transparent)}
+.stars{font-size:12px;color:var(--freemium);letter-spacing:1px}
+.cat-tag{font-size:11px;color:var(--muted)}
+.badge.vpn-yes{color:var(--paid);background:color-mix(in srgb,var(--paid) 14%,transparent)}
+.badge.vpn-no{color:var(--free);background:color-mix(in srgb,var(--free) 14%,transparent)}
+.chip.vpn.active{background:#0e7490;border-color:#0e7490}
+[data-theme="dark"] .chip.vpn.active{background:#22d3ee;border-color:#22d3ee;color:#0b3a44}
+.chip-label{font-size:12px;color:var(--muted);align-self:center;margin-right:2px}
+.empty{text-align:center;color:var(--muted);padding:60px 0;font-size:15px}
+footer{border-top:1px solid var(--border);padding:24px 0;color:var(--muted);font-size:13px;text-align:center}
+@media(max-width:640px){.title{font-size:17px}.grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
 </style>
 </head>
 <body>
-<div class="page">
-  <header class="hero">
+<header class="top">
+  <div class="wrap">
     <div class="brand">
-      <div class="logo" aria-hidden="true">
-        <svg viewBox="0 0 64 64" fill="none">
-          <rect x="5" y="5" width="54" height="54" rx="13" fill="#0d1720" stroke="#2d4357" stroke-width="2"/>
-          <rect x="14" y="34" width="6" height="16" rx="2" fill="#f2c94c"/>
-          <rect x="24" y="24" width="6" height="26" rx="2" fill="#3ddc97"/>
-          <rect x="34" y="30" width="6" height="20" rx="2" fill="#3ddc97"/>
-          <rect x="44" y="16" width="6" height="34" rx="2" fill="#3ddc97"/>
-          <path d="M14 30 L25 21 L37 32 L50 20" stroke="#f2994a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </div>
+      <div class="logo">工</div>
       <div>
-        <h1>TPSGraph <span class="thin">数据查看器</span><span id="liveBadge" class="live-badge hidden"><span></span>LIVE</span></h1>
-        <p class="tagline">把游戏导出的 JSON 拖进来，离线查看服务器 TPS / MSPT 峰值图。数据只在你的浏览器里。</p>
+        <div class="title">工具大全 · 精选实用网站导航</div>
+        <div class="subtitle">按用途场景分类，标注热度与免费/收费，帮你快速找到趁手的工具</div>
       </div>
+      <div class="spacer"></div>
+      <button class="theme-btn" id="themeBtn">🌙 深色</button>
     </div>
-    <div class="hero-actions">
-      <button class="btn primary" id="chooseBtn" type="button">选择 JSON 文件</button>
-      <button class="btn ghost" id="saveBtn" type="button">保存图片</button>
-      <button class="btn ghost" id="demoBtn" type="button">载入示例数据</button>
+    <div class="search">
+      <input id="q" type="text" placeholder="搜索工具名称、功能关键词，如：AI 写作 / 抠图 / 抓包 / 思维导图" />
     </div>
-  </header>
+  </div>
+</header>
 
-  <section class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="拖入或选择 TPSGraph JSON 文件">
-    <div class="drop-icon">↓</div>
-    <div>
-      <div class="drop-title">拖入 <code>TPSGraph_data_*.json</code></div>
-      <div class="drop-sub">或点击这里选择文件；游戏内“导出数据”会生成这个 JSON</div>
-    </div>
-    <input id="fileInput" type="file" accept=".json,application/json" hidden>
-  </section>
+<main class="wrap">
+  <div class="toolbar">
+    <div class="chips" id="catChips"></div>
+    <div class="chips" id="priceChips"></div>
+    <div class="chips" id="vpnChips"></div>
+  </div>
+  <div class="meta">
+    <span id="count"></span>
+    <span id="sortWrap">排序：
+      <select id="sort" style="background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:4px 8px">
+        <option value="rating">按热度</option>
+        <option value="name">按名称</option>
+      </select>
+    </span>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none">没有匹配的工具，试试其它关键词或分类。</div>
+</main>
 
-  <div class="status" id="status"><span class="dot"></span><span id="statusText">等待数据文件…</span></div>
-
-  <section class="controls hidden" id="controls">
-    <div class="range-row" id="rangeRow">
-      <span class="range-label">时间范围</span>
-      <button class="range-btn" data-range="60">近 1 分钟</button>
-      <button class="range-btn" data-range="300">近 5 分钟</button>
-      <button class="range-btn" data-range="600">近 10 分钟</button>
-      <button class="range-btn" data-range="1800">近 30 分钟</button>
-      <button class="range-btn" data-range="3600">近 1 小时</button>
-      <button class="range-btn" data-range="all">全部</button>
-      <button class="range-btn" data-range="custom">自定义</button>
-    </div>
-    <div class="custom-row hidden" id="customRow">
-      <span>自定义范围</span>
-      <input class="num-input" id="customHours" type="number" min="0" max="24" step="1" value="0" aria-label="小时">
-      <span class="unit">时</span>
-      <input class="num-input" id="customMinutes" type="number" min="0" max="59" step="1" value="30" aria-label="分钟">
-      <span class="unit">分</span>
-      <button class="btn small" id="applyCustomBtn" type="button">应用</button>
-    </div>
-    <div class="zoom-row">
-      <span class="range-label">缩放</span>
-      <button class="range-btn zoom-btn" id="zoomOutBtn" type="button" title="缩小时间轴">−</button>
-      <button class="range-btn zoom-btn" id="zoomInBtn" type="button" title="放大时间轴">＋</button>
-      <button class="range-btn" id="zoomResetBtn" type="button">重置</button>
-      <span class="zoom-info" id="zoomInfo">滚轮缩放 · 按住左键拖动平移</span>
-    </div>
-  </section>
-
-  <section class="chart-wrap" id="chartWrap">
-    <canvas id="chart" width="1600" height="900"></canvas>
-    <div class="tooltip" id="tooltip"></div>
-  </section>
-
-  <footer class="footnote">
-    <div>TPSGraph · 每秒采样 · 滚轮缩放 / 拖动平移 · 鼠标悬停查看时间与峰值 · 数据不会上传</div>
-    <div class="source-note" id="sourceNote">数据源：等待文件</div>
-  </footer>
-</div>
+<footer class="wrap">
+  工具大全 · 共收录 <b id="total"></b> 个精选工具 · 数据持续扩充中 · 仅供学习参考
+</footer>
 
 <script>
-(() => {
-  "use strict";
+const CATS = {
+  ai:"AI 工具", design:"设计/创意", dev:"开发/编程", office:"办公效率",
+  content:"内容创作/写作", media:"音视频/图片", learn:"学习/教育",
+  data:"数据/研究", life:"生活服务",
+  mc_intl:"MC 国际版", mc_cn:"MC 中国版"
+};
+const PRICE = { free:"免费", freemium:"免费增值", paid:"付费" };
+// 需科学上网（国内通常无法直接访问）的境外服务域名根。命中=需代理，否则默认国内可直连。
+// 这是基于通行经验的启发式判断，个别站点随网络环境可能变化，可自行增删。
+const VPN_HOSTS = new Set([
+  "chatgpt.com","openai.com","claude.ai","gemini.google.com","google.com","fonts.google.com",
+  "perplexity.ai","genspark.ai","you.com","phind.com","copy.ai","jasper.ai","writer.com","tome.app",
+  "poe.com","openrouter.ai","huggingface.co","replicate.com","ollama.com",
+  "midjourney.com","stability.ai","ideogram.ai","leonardo.ai","blackforestlabs.ai","krea.ai","magnific.ai",
+  "topazlabs.com","runwayml.com","pika.art","lumalabs.ai","heygen.com","synthesia.io","character.ai",
+  "elevenlabs.io","suno.com","udio.com","fireflies.ai","otter.ai","notion.so","mem.ai","glean.com",
+  "behance.net","dribbble.com","pinterest.com","unsplash.com","pexels.com","pixabay.com","flaticon.com",
+  "icon-sets.iconify.design","remixicon.com","heroicons.com","fontawesome.com","thenounproject.com",
+  "coolors.co","color.adobe.com","colorhunt.co","mycolor.link","khroma.co","realtimecolors.com","haikei.app",
+  "svgrepo.com","undraw.co","storyset.com","humaaans.com","3dicons.co","spline.design","vectary.com",
+  "logoai.com","smartmockups.com","figma.com","framer.com","sketch.com","affinity.serif.com","getpaint.net",
+  "github.com","gitlab.com","codepen.io","jsfiddle.net","stackoverflow.com","developer.mozilla.org","caniuse.com",
+  "devdocs.io","npmjs.com","pnpm.io","yarnpkg.com","vitejs.dev","webpack.js.org","react.dev","vuejs.org","angular.dev",
+  "svelte.dev","nextjs.org","nuxt.com","tailwindcss.com","getbootstrap.com","ui.shadcn.com","ant.design",
+  "element-plus.org","mui.com","chakra-ui.com","threejs.org","d3js.org","chartjs.org","echarts.apache.org",
+  "gsap.com","motion.dev","typescriptlang.org","go.dev","rust-lang.org","nodejs.org","deno.com","bun.sh",
+  "postgresql.org","mysql.com","sqlite.org","mongodb.com","redis.io","supabase.com","firebase.google.com",
+  "planetscale.com","neon.tech","prisma.io","docker.com","kubernetes.io","vercel.com","netlify.com","cloudflare.com",
+  "railway.app","render.com","aws.amazon.com","gitkraken.com","postman.com","insomnia.rest","hoppscotch.io",
+  "charlesproxy.com","mitmproxy.org","ngrok.com","jenkins.io","circleci.com","sentry.io","swagger.io","graphql.org",
+  "trpc.io","astro.build","remix.run","electronjs.org","tauri.app","flutter.dev","reactnative.dev","unity.com",
+  "unrealengine.com","leetcode.com","codewars.com","hackerrank.com","exercism.io","codecademy.com","regex101.com",
+  "regexper.com","jsoncrack.com","devtoys.app","excalidraw.com","app.diagrams.net","mermaid.live","codesandbox.io",
+  "stackblitz.com","replit.com","onecompiler.com","colorhexa.com","penpot.app","motiff.com","getsharex.com",
+  "flameshot.org","obsproject.com","screen.studio","getkap.co","screentogif.com","techsmith.com","blackmagicdesign.com",
+  "audacityteam.org","izotope.com","image-line.com","ableton.com","bandlab.com","audiotool.com","soundtrap.com",
+  "spotify.com","music.apple.com","music.youtube.com","studio.youtube.com","youtube.com","audiomack.com","soundcloud.com",
+  "audible.com","freesound.org","mixkit.co","videvo.net","coverr.co","mazwai.com","pond5.com","epidemicsound.com",
+  "artlist.io","veed.io","kapwing.com","flexclip.com","invideo.io","animaker.com","powtoon.com","renderforest.com",
+  "nikse.dk","aegisub.org","krita.org","inkscape.org","mypaint.org","aseprite.org","gimp.org","convertio.co","cloudconvert.com",
+  "slack.com","trello.com","asana.com","monday.com","clickup.com","airtable.com","dropbox.com","jianguoyun.com",
+  "todoist.com","calendly.com","zotero.org","grammarly.com","deepl.com","medium.com","substack.com","hemingwayapp.com",
+  "quillbot.com","sentencecount.net","prowritingaid.com","fountain.io","ulysses.app","milkdown.dev","remarkjs.com",
+  "marked.js.org","readme.com","visme.co","piktochart.com","infogram.com","wordwall.net","canva.com",
+  "coursera.org","edx.org","udemy.com","khanacademy.org","duolingo.com","quizlet.com","memrise.com","busuu.com",
+  "brilliant.org","skillshare.com","datacamp.com","kaggle.com","freecodecamp.org","theodinproject.com","codingame.com",
+  "projecteuler.net","code.org","scratch.mit.edu","dictionary.cambridge.org","merriam-webster.com","en.wiktionary.org",
+  "thesaurus.com","urbandictionary.com","scholar.google.com","researchgate.net","arxiv.org","semanticscholar.org",
+  "connectedpapers.com","overleaf.com","ocw.mit.edu","notebooklm.google.com","jupyter.org","colab.research.google.com",
+  "pandas.pydata.org","tableau.com","powerbi.microsoft.com","similarweb.com","semrush.com","ahrefs.com","trends.google.com",
+  "analytics.google.com","umami.is","plausible.io","matomo.org","hotjar.com","mixpanel.com","amplitude.com",
+  "metabase.com","grafana.com","superset.apache.org","getdbt.com","airflow.apache.org","scrapy.org","statista.com",
+  "ourworldindata.org","data.worldbank.org","wikidata.org","datawrapper.co","flourish.studio","rawgraphs.io","vega.github.io",
+  "observablehq.com","datasetsearch.google.com","worldpopulationreview.com","numbeo.com","drive.google.com","calendly.com",
+  "netflix.com","disneyplus.com","imdb.com","rottentomatoes.com","artstation.com","pixiv.net","wallhaven.cc","images.nasa.gov",
+  "getpocket.com","instapaper.com","feedly.com","inoreader.com","reederapp.com","docs.rsshub.app","maps.google.com",
+  "xe.com","temp-mail.org","mynoise.net","24timezones.com","typora.io","visme.co","storyset.com"
+]);
+function hostOf(dom){return dom.replace(/^https?:\/\//,"").split("/")[0].replace(/^www\./,"");}
+// favicon：依次尝试多源，全部失败则隐藏图片、回退到字母色块
+const FAV_SVCS=[
+  h=>`https://favicon.im/${h}?larger=true`,
+  h=>`https://${h}/favicon.ico`,
+  h=>`https://www.google.com/s2/favicons?domain=${h}&sz=64`
+];
+window.favFail=function(img){
+  const n=(+img.dataset.n)+1, h=img.dataset.host;
+  if(n<FAV_SVCS.length){img.dataset.n=n;img.src=FAV_SVCS[n](h);}
+  else{img.style.display="none";} // 保留背后的字母色块
+};
+function needsVpn(dom){
+  const h=hostOf(dom);
+  if(VPN_HOSTS.has(h))return true;
+  for(const d of VPN_HOSTS){ if(h.endsWith("."+d))return true; }
+  return false;
+}
+// [名称, 域名, 简介, 分类, 价格, 热度(1-5)]
+const TOOLS = [
+// ================= AI 工具 =================
+["ChatGPT","chatgpt.com","OpenAI 出品的对话式 AI 助手，写作、编程、分析全能","ai","freemium",5],
+["Claude","claude.ai","Anthropic 推出的长上下文 AI 助手，擅长分析与写作","ai","freemium",5],
+["Gemini","gemini.google.com","Google 多模态 AI，整合搜索与 Workspace","ai","freemium",5],
+["通义千问","tongyi.aliyun.com","阿里自研大模型对话助手，中文能力强","ai","freemium",4],
+["文心一言","yiyan.baidu.com","百度文心大模型对话助手","ai","freemium",4],
+["Kimi","kimi.moonshot.cn","月之暗面长文本 AI 助手，擅长超长文档理解","ai","free",5],
+["豆包","doubao.com","字节跳动 AI 助手，语音与创作体验友好","ai","free",4],
+["DeepSeek","chat.deepseek.com","深度求索大模型，推理与代码能力突出","ai","free",5],
+["智谱清言","chatglm.cn","清华系 GLM 大模型对话助手","ai","freemium",4],
+["讯飞星火","xinghuo.xfyun.cn","科大讯飞星火大模型，语音与教育场景强","ai","freemium",4],
+["Midjourney","midjourney.com","顶尖 AI 绘画工具，风格化出图质量高","ai","paid",5],
+["Stable Diffusion","stability.ai","开源 AI 图像生成模型，可本地部署","ai","freemium",5],
+["DALL·E","openai.com/dall-e-2","OpenAI 图像生成模型，自然语言出图","ai","freemium",4],
+["Ideogram","ideogram.ai","擅长文字渲染的 AI 图像生成","ai","freemium",4],
+["Leonardo AI","leonardo.ai","游戏与概念美术向 AI 图像生成平台","ai","freemium",4],
+["ComfyUI","github.com/comfyanonymous/ComfyUI","节点式 AI 图像生成工作流，SD 强大利器","ai","free",4],
+["Krea AI","krea.ai","实时 AI 图像与视频增强生成","ai","freemium",4],
+["Flux","blackforestlabs.ai","BFL 推出的高质量开源图像生成模型","ai","freemium",4],
+["Runway","runwayml.com","领先的 AI 视频生成与编辑平台","ai","freemium",5],
+["Pika","pika.art","文生视频/图生视频 AI 创作工具","ai","freemium",4],
+["Sora","openai.com/sora","OpenAI 文生视频模型","ai","paid",5],
+["Kling 可灵","klingai.com","快手推出的高质量 AI 视频生成","ai","freemium",4],
+["即梦 AI","jimeng.jianying.com","剪映旗下 AI 图像与视频创作","ai","freemium",4],
+["Hailuo 海螺","hailuoai.video","MiniMax 推出的 AI 视频生成","ai","freemium",4],
+["ElevenLabs","elevenlabs.io","逼真 AI 语音合成与配音","ai","freemium",5],
+["Suno","suno.com","AI 音乐生成，输入提示即可作曲","ai","freemium",5],
+["Udio","udio.com","高质量 AI 音乐创作平台","ai","freemium",4],
+["Perplexity","perplexity.ai","AI 搜索引擎，答案附引用来源","ai","freemium",5],
+["Genspark","genspark.ai","AI 超级搜索与智能体","ai","freemium",4],
+["You.com","you.com","可自定义的 AI 搜索助手","ai","freemium",3],
+["Phind","phind.com","面向开发者的 AI 搜索引擎","ai","freemium",4],
+["Copy.ai","copy.ai","AI 营销文案与内容生成","ai","freemium",4],
+["Jasper","jasper.ai","企业级 AI 营销内容写作平台","ai","paid",4],
+["Notion AI","notion.so/product/ai","Notion 内置 AI，写作与总结","ai","freemium",4],
+["GitHub Copilot","github.com/features/copilot","AI 编程助手，自动补全代码","ai","paid",5],
+["Cursor","cursor.com","AI 优先的代码编辑器","ai","freemium",5],
+["Codeium / Windsurf","windsurf.com","免费 AI 编程补全与 Agentic IDE","ai","freemium",4],
+["Tabnine","tabnine.com","私有化部署的 AI 代码补全","ai","freemium",3],
+["Replit AI","replit.com","云端 IDE 内置 AI Agent","ai","freemium",4],
+["Devin","devin.ai","自主软件工程 AI Agent","ai","paid",4],
+["v0","v0.dev","Vercel AI 生成 UI 组件","ai","freemium",4],
+["bolt.new","bolt.new","AI 全栈应用生成与在线运行","ai","freemium",4],
+["Lovable","lovable.dev","对话式 AI 生成 Web 应用","ai","freemium",4],
+["Hugging Face","huggingface.co","开源 AI 模型与数据集社区","ai","freemium",5],
+["Replicate","replicate.com","云端运行开源 AI 模型的 API 平台","ai","freemium",4],
+["Poe","poe.com","聚合多种大模型的一站式平台","ai","freemium",4],
+["OpenRouter","openrouter.ai","统一 API 访问多种大模型","ai","freemium",4],
+["Whisper","openai.com/index/whisper","OpenAI 开源语音转文字模型","ai","free",5],
+["HeyGen","heygen.com","AI 数字人视频生成","ai","freemium",4],
+["Synthesia","synthesia.io","AI 虚拟人视频制作","ai","paid",4],
+["Character.ai","character.ai","AI 角色对话与陪伴","ai","free",4],
+["Poe Bot 创作","poe.com/create","自定义 AI 智能体","ai","freemium",3],
+["Gamma","gamma.app","AI 一键生成 PPT 与文档","ai","freemium",5],
+["Beautiful.ai","beautiful.ai","AI 智能幻灯片设计","ai","freemium",4],
+["Tome","tome.app","AI 叙事型演示文稿","ai","freemium",3],
+["Fireflies","fireflies.ai","AI 会议记录与转写","ai","freemium",4],
+["Otter.ai","otter.ai","AI 实时会议转录","ai","freemium",4],
+["Mem","mem.ai","AI 驱动的智能笔记","ai","freemium",3],
+["Glean","glean.com","企业 AI 搜索与助手","ai","paid",4],
+["Writer","writer.com","企业级 AI 内容写作平台","ai","paid",3],
+["Luma Dream Machine","lumalabs.ai","高质量 AI 视频生成","ai","freemium",4],
+["Lensa AI","prisma-ai.com/lensa","AI 头像写真生成","ai","paid",3],
+["Remove.bg 相关 AI","remove.bg","AI 一键抠图","ai","freemium",5],
+["Topaz Photo AI","topazlabs.com","AI 图像放大降噪修复","ai","paid",4],
+["Magnific AI","magnific.ai","AI 图像高清放大增强","ai","paid",4],
+["Upscayl","upscayl.org","开源免费 AI 图片放大","ai","free",4],
+["Adobe Firefly","firefly.adobe.com","Adobe 商用安全 AI 生成","ai","freemium",4],
+["Canva Magic Studio","canva.com","Canva 集成 AI 设计套件","ai","freemium",5],
+["Flowith","flowith.io","AI 智能体画布式研究助手","ai","freemium",3],
+["Manus","manus.im","通用型自主 AI Agent","ai","paid",4],
+["扣子 Coze","coze.cn","字节 AI Bot 智能体搭建平台","ai","freemium",4],
+["Dify","dify.ai","开源 LLM 应用开发平台","ai","freemium",5],
+["FastGPT","fastgpt.in","开源知识库问答 AI 平台","ai","freemium",4],
+["LangChain","langchain.com","构建 LLM 应用的开发框架","ai","free",5],
+["Ollama","ollama.com","本地运行大语言模型","ai","free",5],
 
-  const canvas = document.getElementById("chart");
-  const ctx = canvas.getContext("2d");
-  const tooltip = document.getElementById("tooltip");
-  const chartWrap = document.getElementById("chartWrap");
-  const dropzone = document.getElementById("dropzone");
-  const fileInput = document.getElementById("fileInput");
-  const chooseBtn = document.getElementById("chooseBtn");
-  const saveBtn = document.getElementById("saveBtn");
-  const demoBtn = document.getElementById("demoBtn");
-  const controls = document.getElementById("controls");
-  const rangeRow = document.getElementById("rangeRow");
-  const customRow = document.getElementById("customRow");
-  const customHours = document.getElementById("customHours");
-  const customMinutes = document.getElementById("customMinutes");
-  const applyCustomBtn = document.getElementById("applyCustomBtn");
-  const zoomOutBtn = document.getElementById("zoomOutBtn");
-  const zoomInBtn = document.getElementById("zoomInBtn");
-  const zoomResetBtn = document.getElementById("zoomResetBtn");
-  const zoomInfo = document.getElementById("zoomInfo");
-  const statusEl = document.getElementById("status");
-  const statusText = document.getElementById("statusText");
-  const sourceNote = document.getElementById("sourceNote");
-  const liveBadge = document.getElementById("liveBadge");
-  const params = new URLSearchParams(location.search);
-  const liveMode = params.get("live") === "1";
+// ================= 设计 / 创意 =================
+["Figma","figma.com","协作式 UI/UX 设计工具，行业标准","design","freemium",5],
+["Framer","framer.com","设计即发布的网站构建工具","design","freemium",4],
+["Sketch","sketch.com","macOS 老牌 UI 设计工具","design","paid",4],
+["Adobe XD","adobe.com/products/xd.html","Adobe 界面设计与原型工具","design","freemium",3],
+["Canva","canva.com","在线平面设计，模板丰富易上手","design","freemium",5],
+["稿定设计","gaoding.com","中文在线设计与抠图工具","design","freemium",4],
+["即时设计","js.design","国产在线 UI 设计协作工具","design","freemium",4],
+["Pixso","pixso.cn","国产在线设计协作，Figma 替代","design","freemium",4],
+["MasterGo","mastergo.com","面向团队的在线设计协作平台","design","freemium",4],
+["Motiff","motiff.com","AI 原生的界面设计工具","design","freemium",3],
+["Penpot","penpot.app","开源免费的在线设计工具","design","free",4],
+["Affinity Designer","affinity.serif.com/designer","买断制专业矢量设计","design","paid",4],
+["Illustrator","adobe.com/products/illustrator.html","Adobe 矢量图形设计","design","paid",5],
+["Photoshop","adobe.com/products/photoshop.html","Adobe 图像编辑行业标准","design","paid",5],
+["After Effects","adobe.com/products/aftereffects.html","动态图形与视觉特效","design","paid",5],
+["Blender","blender.org","开源 3D 建模动画渲染套件","design","free",5],
+["Cinema 4D","maxon.net/cinema4d","易用强大的 3D 建模动画","design","paid",4],
+["D5 渲染器","d5render.com","实时 3D 渲染工具","design","freemium",4],
+["Enscape","enscape3d.com","建筑实时渲染插件","design","paid",3],
+["Grasily","grasily.com","AI 辅助排版设计工具","design","freemium",3],
+["Moti 字体大师","moti.im","在线字体设计与字库","design","freemium",3],
+["Zcool 站酷","zcool.com.cn","国内设计师作品分享社区","design","free",4],
+["Behance","behance.net","Adobe 旗下全球创意作品平台","design","free",5],
+["Dribbble","dribbble.com","设计师作品灵感社区","design","freemium",5],
+["Pinterest","pinterest.com","图片灵感瀑布流收藏","design","free",5],
+["花瓣网","huaban.com","中文设计师素材采集灵感库","design","freemium",4],
+["Unsplash","unsplash.com","免费高清摄影图素材","design","free",5],
+["Pexels","pexels.com","免费图片与视频素材","design","free",5],
+["Pixabay","pixabay.com","免版权图片插画视频素材","design","free",5],
+["Flaticon","flaticon.com","海量矢量图标库","design","freemium",4],
+["Iconify","icon-sets.iconify.design","开源图标集合聚合检索","design","free",4],
+["Remix Icon","remixicon.com","开源中性风格图标库","design","free",4],
+["Heroicons","heroicons.com","Tailwind 官方精美图标","design","free",4],
+["Font Awesome","fontawesome.com","经典网页图标字体库","design","freemium",4],
+["IconFont 阿里","iconfont.cn","国内大型矢量图标库","design","free",5],
+["Google Fonts","fonts.google.com","免费开源字体库","design","free",5],
+["字由","hellofont.cn","中文字体管理工具","design","freemium",4],
+["求字体网","qiuziti.com","字体识别与下载","design","free",4],
+["字体天下","fonts.net.cn","中文字体资源站","design","freemium",3],
+["Coolors","coolors.co","快速生成配色方案","design","freemium",5],
+["Adobe Color","color.adobe.com","Adobe 在线配色工具","design","free",4],
+["Color Hunt","colorhunt.co","流行配色方案灵感库","design","free",4],
+["Palettes","mycolor.link","取色与配色工具","design","free",3],
+["Khroma","khroma.co","AI 学习你喜好的配色","design","freemium",3],
+["Realtime Colors","realtimecolors.com","实时预览网站配色","design","free",3],
+["Haikei","haikei.app","生成抽象背景与形状 SVG","design","free",4],
+["SVG Repo","svgrepo.com","免费 SVG 矢量素材库","design","freemium",4],
+["unDraw","undraw.co","开源免费插画 SVG","design","free",5],
+["Storyset","storyset.com","可定制免费插画","design","freemium",4],
+["Humaaans","humaaans.com","可混搭的人物插画库","design","free",3],
+["3D Icons","3dicons.co","免费开源 3D 图标","design","free",4],
+["Spline","spline.design","在线 3D 设计协作工具","design","freemium",4],
+["Vectary","vectary.com","在线 3D 设计与渲染","design","freemium",3],
+["Sculpt.io","sculpt.google","Google 轻量在线 3D 建模","design","free",3],
+["LogoAI","logoai.com","AI 生成 Logo","design","paid",3],
+["Hatchful","hatchful.shop","Shopify 免费 Logo 制作","design","free",3],
+["Noun Project","thenounproject.com","极简图标库","design","freemium",4],
+["Figma Community","figma.com/community","Figma 插件与资源社区","design","free",5],
+["Mockuuups Studio","mockuuups.studio","产品样机一键合成","design","paid",3],
+["Rotatf / 样机","smartmockups.com","在线产品样机生成","design","freemium",3],
+["Photopea","photopea.com","免费在线 PS 级图像编辑器","design","free",5],
+["TinyPNG","tinypng.com","智能无损图片压缩","design","freemium",5],
+["SVGOMG","jakearchibald.github.io/svgomg","SVG 在线压缩优化","design","free",4],
+["Ezgif","ezgif.com","在线 GIF 编辑压缩工具","design","free",4],
+["Fotor","fotor.com","在线图片美化设计","design","freemium",3],
+["Pixlr","pixlr.com","免费在线图像编辑器","design","freemium",4],
+["Waifu2x","waifu2x.udp.jp","动漫图片无损放大降噪","design","free",4],
 
-  const W = 1600;
-  const H = 900;
-  const MAX_BUCKETS = 160;
-  const TPS_MAX = 20;
-  const COLORS = {
-    bgTop: "#0c1219", bgBottom: "#111b26",
-    panel: "#151f2b", panelBorder: "#2d3d50", grid: "#273545",
-    text: "#e7eef6", muted: "#91a6ba",
-    green: "#3ddc97", blue: "#56ccf2", orange: "#f2994a",
-    yellow: "#f2c94c", red: "#eb5757"
-  };
+// ================= 开发 / 编程 =================
+["GitHub","github.com","全球最大代码托管与协作平台","dev","freemium",5],
+["GitLab","gitlab.com","自托管 DevOps 代码平台","dev","freemium",4],
+["Gitee 码云","gitee.com","国内代码托管平台","dev","freemium",4],
+["VS Code","code.visualstudio.com","微软开源跨平台代码编辑器","dev","free",5],
+["JetBrains","jetbrains.com","专业 IDE 全家桶（IDEA/WebStorm 等）","dev","freemium",5],
+["Sublime Text","sublimetext.com","极速轻量代码编辑器","dev","paid",4],
+["Neovim","neovim.io","现代可扩展 Vim 编辑器","dev","free",4],
+["CodePen","codepen.io","前端代码在线分享运行","dev","freemium",5],
+["JSFiddle","jsfiddle.net","在线 JS/HTML/CSS 沙盒","dev","free",4],
+["Stack Overflow","stackoverflow.com","全球开发者问答社区","dev","free",5],
+["MDN Web Docs","developer.mozilla.org","Web 技术权威文档","dev","free",5],
+["DevDocs","devdocs.io","聚合 API 文档速查","dev","free",4],
+["Can I Use","caniuse.com","浏览器兼容性查询","dev","free",5],
+["npm","npmjs.com","Node.js 包管理与生态","dev","free",5],
+["pnpm","pnpm.io","快速的 Node 包管理器","dev","free",4],
+["Yarn","yarnpkg.com","高性能前端包管理器","dev","free",4],
+["Vite","vitejs.dev","下一代前端构建工具","dev","free",5],
+["Webpack","webpack.js.org","模块打包工具","dev","free",4],
+["React","react.dev","主流前端组件库","dev","free",5],
+["Vue.js","vuejs.org","渐进式前端框架","dev","free",5],
+["Angular","angular.dev","Google 企业级前端框架","dev","free",4],
+["Svelte","svelte.dev","编译型轻量前端框架","dev","free",4],
+["Next.js","nextjs.org","React 全栈应用框架","dev","free",5],
+["Nuxt","nuxt.com","Vue 全栈应用框架","dev","free",4],
+["Tailwind CSS","tailwindcss.com","原子化 CSS 框架","dev","free",5],
+["Bootstrap","getbootstrap.com","经典响应式 UI 框架","dev","free",4],
+["shadcn/ui","ui.shadcn.com","高质量可复制 UI 组件","dev","free",5],
+["Ant Design","ant.design","企业级 React UI 组件库","dev","free",5],
+["Element Plus","element-plus.org","Vue 3 组件库","dev","free",4],
+["MUI","mui.com","Material Design React 组件库","dev","free",4],
+["Chakra UI","chakra-ui.com","易用的 React 组件库","dev","free",4],
+["Three.js","threejs.org","Web 3D 图形库","dev","free",5],
+["D3.js","d3js.org","数据可视化库","dev","free",5],
+["Chart.js","chartjs.org","轻量图表库","dev","free",4],
+["ECharts","echarts.apache.org","Apache 开源可视化图表库","dev","free",5],
+["GSAP","gsap.com","高性能 Web 动画库","dev","freemium",4],
+["Framer Motion","motion.dev","React 动画库","dev","free",4],
+["TypeScript","typescriptlang.org","带类型的 JavaScript","dev","free",5],
+["Python","python.org","通用编程语言与官方文档","dev","free",5],
+["Go","go.dev","Google 高效后端语言","dev","free",5],
+["Rust","rust-lang.org","内存安全系统语言","dev","free",5],
+["Rust Play","play.rust-lang.org","在线运行 Rust","dev","free",3],
+["Rust Playground / Go 沙盒","go.dev/play","在线运行 Go","dev","free",4],
+["Rust 学习","rustlings.github.io","Rust 交互式练习","dev","free",3],
+["Node.js","nodejs.org","服务端 JavaScript 运行时","dev","free",5],
+["Deno","deno.com","安全现代的 JS/TS 运行时","dev","free",4],
+["Bun","bun.sh","超快的 JS 运行时与工具链","dev","free",4],
+["PostgreSQL","postgresql.org","强大开源关系数据库","dev","free",5],
+["MySQL","mysql.com","流行开源关系数据库","dev","free",5],
+["SQLite","sqlite.org","轻量嵌入式数据库","dev","free",5],
+["MongoDB","mongodb.com","流行文档型 NoSQL 数据库","dev","freemium",4],
+["Redis","redis.io","内存键值数据库与缓存","dev","freemium",5],
+["Supabase","supabase.com","开源 Firebase 替代后端平台","dev","freemium",5],
+["Firebase","firebase.google.com","Google 应用开发后端平台","dev","freemium",4],
+["PlanetScale","planetscale.com","Serverless MySQL 数据库","dev","freemium",3],
+["Neon","neon.tech","Serverless PostgreSQL","dev","freemium",4],
+["Prisma","prisma.io","现代 Node.js ORM","dev","freemium",4],
+["Docker","docker.com","容器化部署平台","dev","freemium",5],
+["Kubernetes","kubernetes.io","容器编排系统","dev","free",5],
+["Vercel","vercel.com","前端应用托管与部署","dev","freemium",5],
+["Netlify","netlify.com","静态站点与 Serverless 托管","dev","freemium",4],
+["Cloudflare","cloudflare.com","CDN、DNS 与边缘计算","dev","freemium",5],
+["Railway","railway.app","应用一键部署托管","dev","freemium",4],
+["Render","render.com","云托管应用与数据库","dev","freemium",4],
+["AWS","aws.amazon.com","亚马逊云服务","dev","freemium",5],
+["阿里云","aliyun.com","阿里巴巴云服务平台","dev","freemium",5],
+["腾讯云","cloud.tencent.com","腾讯云服务","dev","freemium",4],
+["Hugging Face Spaces","huggingface.co/spaces","在线部署 AI Demo","dev","freemium",4],
+["GitKraken","gitkraken.com","可视化 Git 客户端","dev","freemium",4],
+["Postman","postman.com","API 调试与测试协作","dev","freemium",5],
+["Insomnia","insomnia.rest","开源 REST/GraphQL API 客户端","dev","freemium",4],
+["Hoppscotch","hoppscotch.io","开源轻量在线 API 调试","dev","free",4],
+["Apifox","apifox.com","API 设计调试一体化协作","dev","freemium",4],
+["Reqable","reqable.com","跨平台 API 调试与抓包","dev","freemium",4],
+["Charles Proxy","charlesproxy.com","HTTP 抓包调试代理","dev","paid",4],
+["mitmproxy","mitmproxy.org","开源交互式 HTTPS 抓包","dev","free",3],
+["Ngrok","ngrok.com","内网穿透暴露本地服务","dev","freemium",4],
+["Cloudflare Tunnel","developers.cloudflare.com/cloudflare-one","免费内网穿透","dev","free",4],
+["GitHub Actions","github.com/features/actions","CI/CD 自动化","dev","freemium",5],
+["Jenkins","jenkins.io","开源自动化服务器","dev","free",4],
+["CircleCI","circleci.com","持续集成托管服务","dev","freemium",3],
+["Sentry","sentry.io","错误监控与性能追踪","dev","freemium",4],
+["Swagger / OpenAPI","swagger.io","API 文档与规范工具","dev","freemium",4],
+["GraphQL","graphql.org","API 查询语言","dev","free",4],
+["tRPC","trpc.io","端到端类型安全的 RPC","dev","free",3],
+["Astro","astro.build","内容优先的网站框架","dev","free",4],
+["Remix","remix.run","全栈 React Web 框架","dev","free",3],
+["Electron","electronjs.org","用 Web 技术做桌面应用","dev","free",4],
+["Tauri","tauri.app","轻量的跨平台桌面应用框架","dev","free",4],
+["Flutter","flutter.dev","跨平台移动/桌面应用框架","dev","free",5],
+["React Native","reactnative.dev","跨平台移动开发","dev","free",4],
+["Unity","unity.com","主流游戏开发引擎","dev","freemium",5],
+["Unreal Engine","unrealengine.com","3A 级游戏引擎","dev","free",4],
+["LeetCode 力扣","leetcode.cn","算法刷题与面试准备","dev","freemium",5],
+["Codewars","codewars.com","游戏化编程挑战","dev","freemium",4],
+["HackerRank","hackerrank.com","编程能力评测与练习","dev","freemium",4],
+["Exercism","exercism.io","免费编程练习与辅导","dev","free",4],
+["Codecademy","codecademy.com","交互式编程学习","dev","freemium",4],
+["Regex101","regex101.com","正则表达式在线测试解释","dev","free",5],
+["Regexper","regexper.com","正则表达式可视化","dev","free",3],
+["JSON.cn / JSON 格式化","json.cn","在线 JSON 格式化校验","dev","free",4],
+["JSON Crack","jsoncrack.com","JSON 可视化图谱","dev","freemium",4],
+["DevToys","devtoys.app","开发者瑞士军刀工具集","dev","free",4],
+["iHateRegex","ihateregex.io","正则速查与生成","dev","free",3],
+["Color Hex","colorhexa.com","颜色 HEX/RGB 转换","dev","free",3],
+["Excalidraw","excalidraw.com","手绘风格白板与流程图","dev","free",5],
+["draw.io / diagrams.net","app.diagrams.net","免费在线流程图工具","dev","free",5],
+["Mermaid Live","mermaid.live","代码生成流程图","dev","free",4],
+["CodeSandbox","codesandbox.io","在线前端开发环境","dev","freemium",4],
+["StackBlitz","stackblitz.com","浏览器内全栈 IDE","dev","freemium",4],
+["Replit","replit.com","云端多语言编程环境","dev","freemium",4],
+["Railway Docs / 在线运行","onecompiler.com","多语言在线代码运行","dev","freemium",3],
 
-  let allSamples = [];
-  let samples = [];
-  let fileName = "";
-  let serverName = "";
-  let rangeMode = "3600";
-  let activeRange = 3600;
-  let viewStart = 0;
-  let viewEnd = 0;
-  let userZoomed = false;
-  let chartState = null;
-  let hoverIndex = -1;
-  let drawQueued = false;
-  let dragging = false;
-  let dragStartX = 0;
-  let dragStartViewStart = 0;
-  let dragStartViewEnd = 0;
-  let liveSource = null;
-  let liveFollow = true;
+// ================= 办公效率 =================
+["Notion","notion.so","一体化笔记、文档与项目管理","office","freemium",5],
+["飞书","feishu.cn","字节一体化协作办公套件","office","free",5],
+["钉钉","dingtalk.com","阿里企业协作与 OA 平台","office","free",5],
+["企业微信","work.weixin.qq.com","腾讯企业沟通与协作","office","free",4],
+["Slack","slack.com","团队即时沟通协作","office","freemium",4],
+["Microsoft Teams","microsoft.com/teams","微软会议与团队协作","office","freemium",4],
+["腾讯文档","docs.qq.com","在线协作文档与表格","office","free",5],
+["金山文档","kdocs.cn","WPS 在线协作办公","office","freemium",4],
+["石墨文档","shimo.im","在线协作文档白板","office","freemium",4],
+["语雀","yuque.com","蚂蚁旗下知识管理与文档","office","freemium",4],
+["印象笔记 / Evernote","evernote.com","老牌笔记与知识管理","office","freemium",4],
+["有道云笔记","note.youdao.com","网易云笔记存储","office","freemium",4],
+["OneNote","microsoft.com/onenote","微软多层级数字笔记","office","free",4],
+["Obsidian","obsidian.md","本地双向链接知识笔记","office","freemium",5],
+["Logseq","logseq.com","开源大纲双链笔记","office","free",4],
+["Joplin","joplinapp.org","开源跨平台笔记","office","free",4],
+["Bear","bear.app","macOS 优雅笔记应用","office","freemium",3],
+["Apple Notes","icloud.com","苹果生态自带笔记","office","free",4],
+["Todoist","todoist.com","跨平台任务清单管理","office","freemium",4],
+["滴答清单","ticktick.com","中文待办与时间管理","office","freemium",5],
+["Things 3","culturedcode.com/things","macOS/iOS 优雅 GTD","office","paid",4],
+["Microsoft To Do","todo.microsoft.com","微软免费待办","office","free",4],
+["Google Tasks","tasks.google.com","谷歌任务管理","office","free",3],
+["TickTick 专注","dida365.com","番茄与待办结合","office","freemium",4],
+["Forest 专注森林","forestapp.cc","种树式番茄专注","office","freemium",4],
+["番茄 ToDo","tomato-todo.com","在线番茄钟","office","free",3],
+["Focus To-Do","focusdo.com","番茄钟+待办","office","freemium",4],
+["Trello","trello.com","看板式项目管理","office","freemium",4],
+["Asana","asana.com","团队协作与项目管理","office","freemium",4],
+["Jira","atlassian.com/jira","研发项目管理与缺陷跟踪","office","freemium",4],
+["Monday","monday.com","可视化工作管理","office","paid",4],
+["ClickUp","clickup.com","一体化项目管理","office","freemium",4],
+["飞书多维表格","feishu.cn","在线表格与自动化","office","free",4],
+["Airtable","airtable.com","多维表格数据库协作","office","freemium",4],
+["Teambition","teambition.com","阿里项目协作工具","office","freemium",4],
+["Worktile","worktile.com","企业协作与项目管理","office","freemium",3],
+["ProcessOn","processon.com","在线流程图与思维导图","office","freemium",4],
+["百度脑图","naotu.baidu.com","免费在线思维导图","office","free",4],
+["XMind","xmind.app","专业思维导图工具","office","freemium",4],
+["MindMaster / 亿图","edrawsoft.cn","思维导图与绘图","office","freemium",3],
+["幕布","mubu.com","大纲笔记一键转思维导图","office","freemium",4],
+["Zoom","zoom.com","视频会议平台","office","freemium",4],
+["腾讯会议","meeting.tencent.com","国内主流视频会议","office","freemium",5],
+["钉钉视频会议","dingtalk.com","钉钉在线会议","office","free",4],
+["Google Calendar","calendar.google.com","谷歌日程管理","office","free",4],
+["Calendly","calendly.com","在线预约排程","office","freemium",4],
+[" Zotero","zotero.org","开源文献管理与引用","office","free",5],
+["Google Drive","drive.google.com","谷歌云盘","office","freemium",4],
+["坚果云","jianguoyun.com","国内同步云盘","office","freemium",4],
+["百度网盘","pan.baidu.com","国内网盘存储","office","freemium",4],
+["Dropbox","dropbox.com","经典云盘同步","office","freemium",4],
+["阿里云盘","alipan.com","不限速云盘","office","freemium",4],
+["OneDrive","onedrive.com","微软云存储","office","freemium",4],
+["WPS Office","wps.cn","国产办公套件","office","freemium",5],
+["LibreOffice","libreoffice.org","开源办公套件","office","free",4],
+["Microsoft Office","office.com","微软办公全家桶","office","paid",5],
+["Grammarly","grammarly.com","英文语法与写作校对","office","freemium",5],
+["Ludashi 翻译","fanyi.baidu.com","百度翻译","office","free",4],
+["DeepL","deepl.com","高质量 AI 翻译","office","freemium",5],
+["沉浸式翻译","immersivetranslate.com","双语对照网页/PDF 翻译","office","freemium",5],
+["彩云小译","fanyi.caiyun.com","彩云 AI 翻译","office","freemium",3],
+["有道翻译","fanyi.youdao.com","网易有道翻译","office","free",4],
+["Quicker","quicker.net","Windows 效率快捷动作","office","freemium",4],
+["Alfred","alfredapp.com","macOS 高效启动器","office","freemium",4],
+["Raycast","raycast.com","现代 Mac 效率启动器","office","freemium",5],
+["uTools","u-tools.com","插件化效率工具箱","office","freemium",4],
+["Everything","voidtools.com","Windows 极速文件搜索","office","free",5],
+["PowerToys","github.com/microsoft/PowerToys","微软 Windows 增强工具集","office","free",5],
+["Listary","listary.com","Windows 快速启动与搜索","office","freemium",4],
+["Snipaste","snipaste.com","截图+贴图效率工具","office","freemium",5],
+["PixPin","pixpinapp.com","截图贴图 OCR 工具","office","freemium",4],
+["ShareX","getsharex.com","开源强大截图录屏","office","free",4],
+["Flameshot","flameshot.org","开源截图标注工具","office","free",4],
+["iShot","ishotapp.com","Mac 截图标注","office","freemium",3],
+["TeamViewer","teamviewer.com","远程桌面协助","office","freemium",4],
+["向日葵","oray.com","国产远程控制","office","freemium",4],
+["ToDesk","todesk.com","国产远程工具","office","freemium",4],
+["Paw / 快速笔记","flomo","浮墨笔记，轻量记录想法","office","freemium",4],
 
-  const tpsColor = (tps) => tps >= 19 ? COLORS.green : tps >= 17 ? "#7ed957" : tps >= 14 ? COLORS.yellow : tps >= 8 ? COLORS.orange : COLORS.red;
-  const fmt = (v, digits = 1) => (Number.isFinite(v) ? v.toFixed(digits) : "--");
-  const pad2 = (n) => String(n).padStart(2, "0");
-  const timeFull = (t) => { const d = new Date(t * 1000); return `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`; };
-  const timeShort = (t) => { const d = new Date(t * 1000); return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
-  const stamp = () => {
-    const d = new Date();
-    return `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}_${pad2(d.getHours())}${pad2(d.getMinutes())}${pad2(d.getSeconds())}`;
-  };
-  const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  }[char]));
+// ================= 内容创作 / 写作 =================
+["微信公众号","mp.weixin.qq.com","微信内容发布与运营平台","content","free",5],
+["知乎","zhihu.com","中文问答与知识社区","content","free",5],
+["今日头条","toutiao.com","资讯内容分发平台","content","free",4],
+["简书","jianshu.com","中文创作分享社区","content","free",4],
+["少数派","sspai.com","高效数字生活内容社区","content","free",4],
+["掘金","juejin.cn","中文技术创作者社区","content","free",5],
+["CSDN","csdn.net","中文开发者技术博客","content","freemium",4],
+["博客园","cnblogs.com","老牌中文技术博客社区","content","free",4],
+["Medium","medium.com","全球内容写作平台","content","freemium",4],
+["Substack","substack.com","订阅制邮件通讯创作","content","free",4],
+["Typora","typora.io","简洁所见即所得 Markdown 编辑器","content","paid",5],
+["MarkText","github.com/marktext/marktext","开源免费 Markdown 编辑器","content","free",4],
+["墨滴","mdnice.com","Markdown 排版美化工具","content","free",3],
+["Doocs Markdown","md.doocs.org","开源 Markdown 排版","content","free",3],
+["135 编辑器","135editor.com","微信公众号图文排版","content","freemium",4],
+["秀米","xiumi.us","图文排版编辑器","content","freemium",4],
+["i 排版","ipaiban.com","公众号排版工具","content","freemium",3],
+["Xiaohongshu 小红书","xiaohongshu.com","生活方式种草创作平台","content","free",5],
+["B 站创作中心","bilibili.com","视频创作与发布","content","free",5],
+["抖音创作","douyin.com","短视频创作平台","content","free",5],
+["YouTube Studio","studio.youtube.com","视频创作管理后台","content","free",4],
+["WordPress","wordpress.org","全球主流建站与博客系统","content","freemium",5],
+["Hexo","hexo.io","快速简洁的静态博客框架","content","free",4],
+["Hugo","gohugo.io","极快的静态网站生成器","content","free",4],
+["VuePress","vuepress.dev","Vue 驱动的静态站点","content","free",3],
+["Astro Starlight","starlight.buildwithastro.com","文档站生成","content","free",3],
+["VitePress","vitepress.dev","Vue 静态站点与文档","content","free",4],
+["Yuque Docs API","www.yuque.com","文档协作与知识沉淀","content","freemium",4],
+["Hemingway Editor","hemingwayapp.com","英文写作可读性检查","content","freemium",3],
+["秘塔写作猫","xiezuocat.com","中文 AI 写作校对","content","freemium",4],
+["火山写作","writing.volcengine.com","字节 AI 写作助手","content","free",3],
+["QuillBot","quillbot.com","英文改写与降重工具","content","freemium",4],
+["字数统计","zishu.co","中文字数统计工具","content","free",3],
+["Sentence Counter","sentencecount.net","英文字数统计","content","free",2],
+["ProWritingAid","prowritingaid.com","英文深度写作检查","content","freemium",3],
+["Effidit 腾讯文智","effidit.qq.com","腾讯 AI 写作辅助","content","free",3],
+["小助手 排版","peity.com","微信排版辅助","content","freemium",2],
+["Fountain.io","fountain.io","剧本写作标记语言","content","free",2],
+["Scrivener","literatureandlatte.com/scrivener","长篇写作组织工具","content","paid",4],
+["StoryMill / Ulysses","ulysses.app","专注写作编辑器","content","freemium",3],
+["Milkdown","milkdown.dev","可编程 Markdown 编辑器","content","free",2],
+["Remark","remarkjs.com","Markdown 处理生态","content","free",3],
+["marked","marked.js.org","Markdown 解析器","content","free",2],
+["GitBook","gitbook.com","文档知识库发布平台","content","freemium",4],
+["ReadMe","readme.com","API 文档站构建","content","paid",3],
+["Docusaurus","docusaurus.io","React 文档网站生成","content","free",4],
+["语雀画板","www.yuque.com","知识可视化工具","content","freemium",3],
+["Canva 图文","www.canva.com","社媒图文设计","content","freemium",5],
+["Posterlabs / 海报","gaoding.com","海报设计模板","content","freemium",4],
+["Visme","visme.co","信息图与演示设计","content","freemium",3],
+["Piktochart","piktochart.com","信息图制作工具","content","freemium",3],
+["Infogram","infogram.com","数据图表可视化","content","freemium",3],
+["Wordwall","wordwall.net","互动教学游戏创作","content","freemium",3],
 
-  function sourceLabel(code) {
-    switch (code) {
-      case "bossbar": return "BossBar 实测";
-      case "bossbar+estimate": return "BossBar TPS / MSPT 估算";
-      case "tablist": return "Tab 实测";
-      case "tablist+estimate": return "Tab TPS / MSPT 估算";
-      case "integrated": return "单机实测";
-      default: return "联机估算";
+// ================= 音视频 / 图片 =================
+["剪映","jianying.com","抖音旗下免费视频剪辑","media","free",5],
+["CapCut","capcut.com","剪映国际版视频剪辑","media","freemium",5],
+["Premiere Pro","adobe.com/products/premiere.html","专业视频剪辑","media","paid",5],
+["DaVinci Resolve","blackmagicdesign.com/products/davinciresolve","免费专业调色剪辑","media","freemium",5],
+["Final Cut Pro","apple.com/final-cut-pro","macOS 专业视频剪辑","media","paid",4],
+["必剪","bilibili.com","B 站免费剪辑工具","media","free",3],
+["快剪辑","117soft.com","国产视频剪辑","media","freemium",3],
+["爱剪辑","aijianni.com","入门视频剪辑","media","free",3],
+["OBS Studio","obsproject.com","开源直播录屏推流","media","free",5],
+["Screen Studio","screen.studio","录屏自动美化","media","paid",3],
+["Kap","getkap.co","轻量开源屏幕录制 GIF","media","free",4],
+["LICEcap / ScreenToGif","screentogif.com","开源屏幕 GIF 录制","media","free",4],
+["Camtasia","techsmith.com/camtasia","录屏与教学视频编辑","media","paid",4],
+["Audacity","audacityteam.org","开源免费音频编辑","media","free",5],
+["Adobe Audition","adobe.com/products/audition.html","专业音频编辑","media","paid",4],
+["iZotope RX","izotope.com/products/rx","音频修复降噪","media","paid",4],
+["FL Studio","image-line.com","电子音乐制作 DAW","media","paid",4],
+["Ableton Live","ableton.com","音乐制作与现场演出","media","paid",4],
+["Logic Pro","apple.com/logic-pro","macOS 音乐制作","media","paid",4],
+["BandLab","bandlab.com","在线音乐创作协作","media","free",3],
+["Audiotool","audiotool.com","在线音乐制作","media","freemium",2],
+["Soundtrap","soundtrap.com","在线音乐创作","media","freemium",3],
+["网易云音乐","music.163.com","音乐播放与歌单","media","freemium",5],
+["QQ 音乐","y.qq.com","腾讯音乐平台","media","freemium",4],
+["Spotify","spotify.com","全球流媒体音乐","media","freemium",5],
+["Apple Music","music.apple.com","苹果流媒体音乐","media","paid",4],
+["YouTube Music","music.youtube.com","YouTube 音乐","media","freemium",4],
+["Audiomack","audiomack.com","免费音乐流媒体","media","free",3],
+["SoundCloud","soundcloud.com","音乐分享平台","media","freemium",4],
+["小宇宙","xiaoyuzhoufm.com","中文播客平台","media","free",5],
+["Apple Podcasts","podcasts.apple.com","苹果播客","media","free",4],
+["喜马拉雅","ximalaya.com","音频与播客平台","media","freemium",4],
+["Audible","audible.com","有声书平台","media","paid",3],
+["荔枝 FM","lizhi.fm","音频播客创作","media","freemium",3],
+["Lark 录音","larkoffice.com","在线录音转写","media","free",3],
+["飞书妙记","feishu.cn","会议录音转文字","media","free",4],
+["网易见外","sight.netease.com","视频转写与翻译","media","freemium",3],
+["讯飞听见","iflyrec.com","语音转文字服务","media","freemium",4],
+["通义听悟","tingwu.aliyun.com","音视频会议 AI 转写记录","media","freemium",4],
+["剪映图文成片","jianying.com","文字转视频","media","free",3],
+["一帧秒创","yizhensec.com","AI 图文转视频","media","freemium",3],
+["万兴喵影","wondershare.com/filmora","视频剪辑软件","media","paid",4],
+["必剪","bcut.bilibili.cn","B 站剪辑","media","free",3],
+["FFmpeg","ffmpeg.org","强大的音视频处理命令行","media","free",5],
+["HandBrake","handbrake.fr","开源视频转码","media","free",4],
+["VLC","videolan.org","万能开源播放器","media","free",5],
+["IINA","iina.io","现代 macOS 播放器","media","free",4],
+["PotPlayer","potplayer.daum.net","Windows 全能播放器","media","free",4],
+["MPV","mpv.io","极简开源播放器","media","free",4],
+["格式工厂","formatfactory.org","全能格式转换","media","free",4],
+[" Convertio","convertio.co","在线格式转换","media","freemium",4],
+["CloudConvert","cloudconvert.com","在线文件转换","media","freemium",4],
+["VEED.io","veed.io","在线视频编辑与字幕","media","freemium",4],
+["Kapwing","kapwing.com","在线视频创作协作","media","freemium",4],
+["FlexClip","flexclip.com","在线视频制作","media","freemium",3],
+["InVideo","invideo.io","在线视频模板制作","media","freemium",3],
+["Animaker","animaker.com","在线动画视频制作","media","freemium",3],
+["Powtoon","powtoon.com","动画演示视频","media","freemium",3],
+["Whiteboard 动画","renderforest.com","在线动画视频","media","freemium",2],
+["猫影剪辑","maoying.com","在线视频字幕工具","media","freemium",2],
+["Subtitle Edit","nikse.dk/SubtitleEdit","字幕编辑工具","media","free",3],
+["Aegisub","aegisub.org","开源字幕编辑","media","free",3],
+["ImageGlass","imageglass.org","轻量开源图片查看器","media","free",4],
+["IrfanView","irfanview.com","超快图片查看器","media","free",3],
+["XnView","xnview.com","图片浏览转换","media","freemium",3],
+["Honeyview / BandiView","honeyview.net","快速图片查看","media","free",3],
+["FastStone","faststone.org","图片查看与编辑","media","freemium",3],
+["GIMP","gimp.org","开源图像编辑","media","free",4],
+["Krita","krita.org","开源数字绘画","media","free",5],
+["Inkscape","inkscape.org","开源矢量绘图","media","free",4],
+["MyPaint","mypaint.org","开源绘画软件","media","free",3],
+["Aseprite","www.aseprite.org","像素画与动画工具","media","paid",4],
+["Paint.net","getpaint.net","Windows 图像编辑","media","free",3],
+["Photopea 视频","photopea.com","在线图像编辑","media","free",5],
+["Fotor 拼图","fotor.com","在线拼图设计","media","freemium",3],
+["Canva 视频","www.canva.com","在线视频与图片设计","media","freemium",5],
+["Sound 素材","aigei.com","爱给网音效素材","media","freemium",4],
+["Freesound","freesound.org","免费音效素材库","media","free",4],
+["Mixkit","mixkit.co","免费视频音乐素材","media","free",4],
+["Videvo","videvo.net","免费视频素材","media","freemium",3],
+["Coverr","coverr.co","免费视频背景素材","media","freemium",3],
+["Mazwai","mazwai.com","免费高质量视频素材","media","free",3],
+["Pond5","pond5.com","正版影音素材市场","media","paid",3],
+["Audio Jungle","audiojungle.net","音效音乐素材市场","media","paid",3],
+["剪映音乐库","jianying.com","免费背景音乐素材","media","free",4],
+["Epidemic Sound","epidemicsound.com","免版权背景音乐","media","paid",3],
+["Artlist","artlist.io","正版音乐视频素材","media","paid",3],
+
+// ================= 学习 / 教育 =================
+["B 站","bilibili.com","学习视频教程与知识区","learn","free",5],
+["中国大学 MOOC","icourse163.org","国内高校在线课程","learn","free",5],
+["学堂在线","xuetangx.com","清华发起的慕课平台","learn","free",4],
+["Coursera","coursera.org","全球名校在线课程","learn","freemium",5],
+["edX","edx.org","哈佛 MIT 开放课程","learn","freemium",4],
+["Udemy","udemy.com","技能课程市场","learn","freemium",4],
+["Khan Academy","khanacademy.org","可汗学院免费课程","learn","free",5],
+["Duolingo","duolingo.com","游戏化语言学习","learn","freemium",5],
+["多邻国","www.duolingo.com","趣味外语学习","learn","freemium",5],
+["不背单词","bubei.com.cn","语境背单词","learn","freemium",4],
+["墨墨背单词","memodict.com","记忆曲线背单词","learn","freemium",4],
+["Anki","apps.ankiweb.net","间隔重复记忆卡片","learn","free",5],
+["Quizlet","quizlet.com","在线单词卡与练习","learn","freemium",4],
+["扇贝单词","shanbay.com","英语背单词","learn","freemium",4],
+["百词斩","baicizhan.com","图片联想背单词","learn","freemium",4],
+["欧路词典","dict.eudic.net","强大中英词典工具","learn","freemium",4],
+["有道词典","dict.youdao.com","网易翻译词典","learn","free",4],
+["海词词典","dict.cn","中文权威词典","learn","freemium",3],
+["Cambridge Dictionary","dictionary.cambridge.org","剑桥英语词典","learn","free",4],
+["Merriam-Webster","merriam-webster.com","韦氏英语词典","learn","free",4],
+["Urban Dictionary","urbandictionary.com","俚语词典","learn","free",3],
+["Thesaurus","thesaurus.com","英语同义词反义词","learn","free",4],
+["Wiktionary","en.wiktionary.org","多语种维基词典","learn","free",4],
+["汉典","zdic.net","汉语字典词典","learn","free",4],
+["古诗文网","gushwen.net","古诗词文言文赏析","learn","free",4],
+["百度学术","xueshu.baidu.com","中文学术文献检索","learn","free",4],
+["中国知网","cnki.net","中文学术文献库","learn","paid",5],
+["Google Scholar","scholar.google.com","谷歌学术搜索","learn","free",5],
+["ResearchGate","researchgate.net","科研论文分享社区","learn","free",4],
+["arXiv","arxiv.org","预印本论文库","learn","free",5],
+["Semantic Scholar","semanticscholar.org","AI 学术搜索","learn","free",4],
+["Connected Papers","connectedpapers.com","论文引用关系图","learn","freemium",4],
+["Papers with Code","paperswithcode.com","AI 论文与代码","learn","free",4],
+["Overleaf","overleaf.com","在线 LaTeX 论文协作","learn","freemium",5],
+["EndNote","clarivate.com/products/endnote","文献管理软件","learn","paid",3],
+["NotebookLM","notebooklm.google.com","Google AI 研究笔记助手","learn","free",4],
+["Sci-hub 镜像","sci-hub","文献获取（合法性自理）","learn","free",3],
+["Coursera Plus","coursera.org","课程订阅","learn","paid",4],
+["edX Audit","edx.org","免费旁听课程","learn","free",4],
+["MIT OpenCourseWare","ocw.mit.edu","MIT 开放课程","learn","free",5],
+["可汗学院中文","khanacademy.org","免费数理课程","learn","free",4],
+["网易公开课","open.163.com","中文公开课资源","learn","free",4],
+["知乎课堂","www.zhihu.com","知乎付费课程","learn","paid",3],
+["得到","dedao.cn","知识付费课程","learn","paid",4],
+["喜马拉雅课程","ximalaya.com","音频课程","learn","freemium",4],
+["Coursera 项目","www.coursera.org","在线学习","learn","freemium",5],
+["Skillshare","skillshare.com","创意技能课程","learn","freemium",3],
+["DataCamp","datacamp.com","数据科学在线学习","learn","freemium",4],
+["Kaggle Learn","kaggle.com/learn","数据科学练习","learn","free",5],
+["freeCodeCamp","freecodecamp.org","免费编程学习认证","learn","free",5],
+["The Odin Project","theodinproject.com","免费全栈课程","learn","free",4],
+["Code.org","code.org","青少年编程启蒙","learn","free",3],
+["Scratch","scratch.mit.edu","图形化编程学习","learn","free",4],
+["LeetCode","www.leetcode.cn","算法学习","learn","freemium",5],
+["牛客网","nowcoder.com","求职刷题与笔试","learn","freemium",4],
+["赛码","acmcoder.com","编程竞赛刷题","learn","free",3],
+["洛谷","luogu.com.cn","信息学奥赛训练","learn","freemium",4],
+["CodinGame","codingame.com","游戏化编程挑战","learn","freemium",4],
+["Project Euler","projecteuler.net","数学编程难题","learn","free",3],
+["Brilliant","brilliant.org","数理逻辑互动学习","learn","freemium",3],
+["Memrise","memrise.com","语言记忆学习","learn","freemium",3],
+["Busuu","busuu.com","社交化语言学习","learn","freemium",3],
+["HelloChinese","hellochinese.cc","学中文 App","learn","freemium",2],
+["Du Chinese","duchinese.net","中文分级阅读","learn","freemium",2],
+["可汗学院","www.khanacademy.org","免费教育","learn","free",5],
+["希沃白板","seewo.com","教学互动白板","learn","freemium",3],
+["雨课堂","yuketang.cn","智慧教学工具","learn","freemium",3],
+["学习通","chaoxing.com","高校在线教学平台","learn","freemium",4],
+
+// ================= 数据 / 研究 =================
+["Excel","microsoft.com/excel","微软电子表格分析","data","paid",5],
+["Google Sheets","sheets.google.com","在线协作表格","data","free",5],
+["Power BI","microsoft.com/powerbi","微软商业智能分析","data","freemium",5],
+["Tableau","tableau.com","数据可视化分析平台","data","paid",5],
+["帆软 FineBI","finereport.com","国产 BI 工具","data","freemium",4],
+["Python Pandas","pandas.pydata.org","数据分析核心库","data","free",5],
+["Jupyter","jupyter.org","交互式数据分析笔记本","data","free",5],
+["Google Colab","colab.research.google.com","免费在线 GPU 笔记本","data","free",5],
+["Kaggle","kaggle.com","数据科学竞赛与数据集","data","free",5],
+["Hugging Face Datasets","huggingface.co/datasets","开源数据集社区","data","free",4],
+["Our World in Data","ourworldindata.org","全球发展数据可视化","data","free",4],
+["Google Trends","trends.google.com","搜索趋势分析","data","free",5],
+["百度指数","index.baidu.com","中文关键词趋势","data","free",4],
+["微信指数","weixin.qq.com","微信内容热度指数","data","free",3],
+["SimilarWeb","similarweb.com","网站流量分析","data","freemium",4],
+["SEMrush","semrush.com","SEO 与营销分析","data","paid",4],
+["Ahrefs","ahrefs.com","SEO 外链与关键词分析","data","paid",4],
+["Google Analytics","analytics.google.com","网站流量统计","data","free",5],
+["Umami","umami.is","开源网站统计","data","freemium",4],
+["Plausible","plausible.io","隐私友好网站分析","data","paid",3],
+["Matomo","matomo.org","自托管网站分析","data","freemium",4],
+["Hotjar","hotjar.com","用户行为热力图","data","freemium",3],
+["Mixpanel","mixpanel.com","产品数据分析","data","freemium",4],
+["Amplitude","amplitude.com","用户行为分析平台","data","freemium",4],
+["Metabase","metabase.com","开源 BI 与仪表盘","data","freemium",4],
+["Grafana","grafana.com","可观测性与数据面板","data","freemium",5],
+["Apache Superset","superset.apache.org","开源数据探索平台","data","free",4],
+["dbt","getdbt.com","数据变换工具","data","freemium",4],
+["Airflow","airflow.apache.org","工作流调度","data","free",4],
+["Scrapy","scrapy.org","Python 网络爬虫框架","data","free",4],
+["Octoparse 八爪鱼","octoparse.com","可视化网页采集","data","freemium",4],
+["后羿采集器","houyirecorder.com","免费网页采集","data","freemium",4],
+["火车头采集器","locoy.com","内容采集工具","data","paid",3],
+["Statista","statista.com","统计数据与报告","data","paid",4],
+["世界银行数据","data.worldbank.org","全球发展数据","data","free",4],
+["国家统计局","stats.gov.cn","中国官方统计数据","data","free",4],
+["维基数据","wikidata.org","开放结构化知识库","data","free",4],
+["Datawrapper","datawrapper.co","新闻级图表制作","data","freemium",4],
+["Flourish","flourish.studio","动态数据可视化","data","freemium",4],
+["RawGraphs","rawgraphs.io","开源数据可视化","data","freemium",3],
+["Vega","vega.github.io","声明式可视化语法","data","free",4],
+["Observable","observablehq.com","数据笔记本可视化","data","freemium",4],
+["Google Dataset Search","datasetsearch.google.com","数据集搜索引擎","data","free",3],
+["World Population","worldpopulationreview.com","各国人口数据","data","free",3],
+["Numbeo","numbeo.com","全球生活成本指数","data","free",3],
+
+// ================= 生活服务 =================
+["高德地图","amap.com","出行导航与地图","life","free",5],
+["百度地图","map.baidu.com","地图导航与位置服务","life","free",5],
+["腾讯地图","map.qq.com","位置导航服务","life","free",4],
+["Google Maps","maps.google.com","全球地图与导航","life","free",5],
+["大众点评","dianping.com","餐饮生活消费点评","life","free",5],
+["美团","meituan.com","外卖与生活服务平台","life","free",5],
+["饿了么","ele.me","外卖订餐平台","life","free",4],
+["携程","ctrip.com","旅行订票订酒店","life","freemium",5],
+["飞猪","fliggy.com","阿里旅行平台","life","freemium",4],
+["去哪儿","qunar.com","机票酒店预订比价","life","freemium",4],
+["12306","12306.cn","火车票官方购票","life","free",5],
+["航旅纵横","umetrip.com","航班动态查询","life","free",4],
+["飞常准","variflight.com","航班信息实时查询","life","freemium",4],
+["天气 / 彩云天气","caiyunapp.com","分钟级降水预报","life","freemium",4],
+["中国天气网","weather.com.cn","权威天气预报","life","free",4],
+["AccuWeather","accuweather.com","全球天气预报","life","free",3],
+["墨迹天气","moji.com","天气预报服务","life","freemium",4],
+["快递 100","kuaidi100.com","快递查询","life","free",4],
+["菜鸟","guoguo-app.com","寄件查件平台","life","free",4],
+["顺丰","sf-express.com","快递物流","life","free",4],
+["查地铁","chadiantie.com","地铁线路查询","life","free",3],
+["12306 候补","kyfw.12306.cn","购票候补","life","free",4],
+["丁香医生","dxy.cn","健康医疗科普","life","free",4],
+["薄荷健康","booheee.com","饮食与体重管理","life","freemium",4],
+["Keep","keep.com","健身运动记录","life","freemium",4],
+["悦跑圈","joyrun.com","跑步运动记录","life","freemium",3],
+["薄荷阅读","阅读类 App","英文阅读学习","life","freemium",2],
+["得到听书","dedao.cn","有声书与解读","life","paid",3],
+["微信读书","weread.qq.com","电子书阅读平台","life","freemium",5],
+["京东读书","read.jd.com","电子书借阅","life","freemium",3],
+["Kindle","amazon.com/kindle","电子书阅读生态","life","paid",3],
+["豆瓣读书","book.douban.com","图书评分与书评","life","free",5],
+["豆瓣","douban.com","影视图书评分社区","life","free",5],
+["IMDb","imdb.com","全球影视资料库","life","free",4],
+["烂番茄","rottentomatoes.com","影视评分网站","life","free",3],
+["猫眼","maoyan.com","电影票房与购票","life","freemium",4],
+["淘票票","taopiaopiao.com","在线电影购票","life","freemium",4],
+["爱奇艺","iqiyi.com","视频流媒体","life","freemium",4],
+["腾讯视频","v.qq.com","视频流媒体","life","freemium",4],
+["优酷","youku.com","视频流媒体","life","freemium",4],
+["芒果 TV","mgtv.com","视频流媒体","life","freemium",3],
+["Netflix","netflix.com","全球流媒体影视","life","paid",5],
+["Disney+","disneyplus.com","迪士尼流媒体","life","paid",4],
+["Steam","store.steampowered.com","PC 游戏平台","life","free",5],
+["Epic 游戏商城","epicgames.com","游戏分发与周免","life","free",5],
+["TapTap","taptap.cn","手游社区与下载","life","free",4],
+["好游快爆","3839.com","手游资讯下载","life","freemium",3],
+["36氪","36kr.com","科技与商业资讯","life","free",4],
+["RSSHub","docs.rsshub.app","万物皆可 RSS 订阅源","life","free",5],
+["Feedly","feedly.com","RSS 阅读器","life","freemium",4],
+["Inoreader","inoreader.com","专业 RSS 订阅","life","freemium",4],
+["Reeder","reederapp.com","苹果生态 RSS 阅读","life","paid",3],
+["Inoreader 稍后读","getpocket.com","稍后阅读收藏","life","freemium",4],
+["Instapaper","instapaper.com","稍后阅读工具","life","freemium",3],
+["Wallpaper","wallhaven.cc","高清壁纸分享","life","free",5],
+["Unsplash 壁纸","unsplash.com","高清摄影壁纸","life","free",4],
+["NASA 图片","images.nasa.gov","太空影像素材","life","free",3],
+["Pixiv","pixiv.net","二次元插画社区","life","freemium",4],
+["ArtStation","artstation.com","数字艺术作品集","life","freemium",4],
+["花瓣采集","huaban.com","灵感采集","life","freemium",4],
+["小睡眠","xiaoshuimian.com","助眠白噪音","life","freemium",3],
+["潮汐","tideapp.cn","专注与睡眠","life","freemium",4],
+["myNoise","mynoise.net","环境白噪音生成","life","freemium",3],
+["世界时间","24timezones.com","世界时区与日历查看","life","free",3],
+["老黄历 / 万年历","wannianli.com","农历节气查询","life","free",3],
+["汇率 / exchange-rates","xe.com","实时汇率换算","life","free",4],
+["单位换算","tool.oschina.net","常用单位换算","life","free",3],
+["时间戳转换","tool.lu","Unix 时间戳互转","life","free",3],
+["二维码生成","cli.im","草料二维码生成","life","freemium",4],
+["短链接","url.cn","网址缩短服务","life","freemium",3],
+["临时邮箱","temp-mail.org","一次性邮箱","life","free",3],
+["文件分享","wenshushu.cn","文档无限协作分享","life","freemium",4],
+["蓝奏云","lanzou.com","轻量文件分享盘","life","free",4],
+["123 云盘","123pan.com","网盘存储分享","life","freemium",4],
+["夸克网盘","pan.quark.cn","网盘与资源","life","freemium",4],
+["百度网盘","pan.baidu.com","云盘存储","life","freemium",4],
+
+// ================= MC 国际版 =================
+["Minecraft 官网","minecraft.net","国际版官方门户，Java/基岩版资讯与购买","mc_intl","freemium",5],
+["Minecraft Wiki（英文）","minecraft.wiki","全球最全的 Minecraft 官方社区百科","mc_intl","free",5],
+["Minecraft Wiki（中文）","zh.minecraft.wiki","中文 Minecraft 百科，资料详尽","mc_intl","free",5],
+["CurseForge","curseforge.com","最大的模组与整合包下载平台","mc_intl","free",5],
+["Modrinth","modrinth.com","开源友好的模组/资源发布平台","mc_intl","free",5],
+["Fabric","fabricmc.net","轻量高性能的模组加载器","mc_intl","free",5],
+["NeoForge","neoforged.net","主流模组加载器（Forge 延续）","mc_intl","free",4],
+["OptiFine","optifine.net","性能优化与光影支持模组","mc_intl","free",5],
+["Vanilla Tweaks","vanillatweaks.net","数据包/资源包/光影一键打包","mc_intl","free",4],
+["MultiMC","multimc.org","多实例管理第三方启动器","mc_intl","free",4],
+["Prism Launcher","prismlauncher.org","开源跨平台模组启动器","mc_intl","free",4],
+["ATLauncher","atlauncher.com","整合包安装与管理工具","mc_intl","free",3],
+["NameMC","namemc.com","皮肤下载、用户名与玩家历史查询","mc_intl","free",4],
+["Planet Minecraft","planetminecraft.com","地图/皮肤/模组创作分享社区","mc_intl","freemium",4],
+["Chunk Base","chunkbase.com","种子地图与结构坐标查询","mc_intl","freemium",4],
+["mclo.gs","mclo.gs","服务器日志在线查看与分享","mc_intl","free",4],
+["Aternos","aternos.net","免费开服托管平台","mc_intl","free",4],
+["Complementary Shaders","complementary.dev","热门 Minecraft 光影包","mc_intl","free",4],
+["skinview3d","skinview3d.github.io","3D 皮肤渲染开源库","mc_intl","free",3],
+["MC-Heads","mc-heads.net","玩家头颅头像链接渲染服务","mc_intl","free",3],
+["Minecraft Tools","minecraft-tools.org","配方/计时器/编码等小工具集","mc_intl","free",4],
+["Mojang 博客","mojang.com","官方开发日志与更新预告","mc_intl","free",4],
+["Minecraft 教育版","education.minecraft.net","课堂版，含课程与编程资源","mc_intl","paid",3],
+
+// ================= MC 中国版（网易代理） =================
+["我的世界 中国版官网","mc.163.com","网易中国版门户，下载/资讯/活动/组件","mc_cn","free",5],
+["minecraft.cn","minecraft.cn","中国版官网别名入口","mc_cn","free",4],
+["MC Studio 开发工作台","mc.163.com/dev","官方模组/地图开发工具与文档","mc_cn","free",5],
+["MC Studio 开发者社区","mc.163.com/mcstudio","开发工作台配套交流社区","mc_cn","free",4],
+["开发者内容管理工具","mcdev.webapp.163.com","作品发布/管理/数据收益平台","mc_cn","free",4],
+["中国版 Wiki 镜像站","mc.163.com/wikigrab","网易托管的中文百科镜像","mc_cn","free",4],
+["我的世界共创教程仓库","mc.163.com/dev/mcmanual","官方系列开发教程与课程","mc_cn","free",4],
+["网易大神·我的世界社区","ds.163.com","国服玩家攻略与社区圈子","mc_cn","free",4]
+];
+
+// ---------- state ----------
+let state = { cat:"all", price:"all", vpn:"all", q:"", sort:"rating" };
+const $ = s=>document.querySelector(s);
+const grid=$("#grid"), catChips=$("#catChips"), priceChips=$("#priceChips"), vpnChips=$("#vpnChips");
+
+const CAT_COLORS=["#4f6ef7","#8b5cf6","#ec4899","#f97316","#16a34a","#06b6d4","#eab308","#6366f1","#ef4444"];
+function catColor(k){const i=Object.keys(CATS).indexOf(k);return CAT_COLORS[i%CAT_COLORS.length];}
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+// build chips
+function buildChips(){
+  catChips.innerHTML = `<span class="chip-label">分类</span>` + `<span class="chip active" data-cat="all">全部</span>` +
+    Object.entries(CATS).map(([k,v])=>`<span class="chip" data-cat="${k}">${v}</span>`).join("");
+  priceChips.innerHTML = `<span class="chip-label">价格</span>` + `<span class="chip price active" data-price="all">不限</span>` +
+    Object.entries(PRICE).map(([k,v])=>`<span class="chip price" data-price="${k}">${v}</span>`).join("");
+  vpnChips.innerHTML = `<span class="chip-label">网络</span>` +
+    `<span class="chip vpn active" data-vpn="all">不限</span>` +
+    `<span class="chip vpn" data-vpn="direct">🟢 国内可直连</span>` +
+    `<span class="chip vpn" data-vpn="vpn">🔴 需科学上网</span>`;
+}
+catChips.addEventListener("click",e=>{
+  const c=e.target.closest(".chip"); if(!c)return;
+  state.cat=c.dataset.cat;
+  [...catChips.children].forEach(x=>x.classList.toggle("active",x===c));
+  render();
+});
+priceChips.addEventListener("click",e=>{
+  const c=e.target.closest(".chip"); if(!c)return;
+  state.price=c.dataset.price;
+  [...priceChips.children].forEach(x=>x.classList.toggle("active",x===c));
+  render();
+});
+vpnChips.addEventListener("click",e=>{
+  const c=e.target.closest(".chip"); if(!c)return;
+  state.vpn=c.dataset.vpn;
+  [...vpnChips.children].forEach(x=>x.classList.toggle("active",x===c));
+  render();
+});
+$("#q").addEventListener("input",e=>{state.q=e.target.value.trim();render();});
+$("#sort").addEventListener("change",e=>{state.sort=e.target.value;render();});
+$("#themeBtn").addEventListener("click",()=>{
+  const h=document.documentElement;
+  const dark=h.getAttribute("data-theme")==="dark";
+  h.setAttribute("data-theme",dark?"light":"dark");
+  $("#themeBtn").textContent=dark?"🌙 深色":"☀️ 浅色";
+});
+
+function stars(r){return "★".repeat(r)+"☆".repeat(5-r);}
+
+function render(){
+  let list = TOOLS.filter(t=>{
+    const [name,dom,desc,cat,price,r]=t;
+    if(state.cat!=="all" && cat!==state.cat) return false;
+    if(state.price!=="all" && price!==state.price) return false;
+    if(state.vpn!=="all"){
+      const v=needsVpn(dom);
+      if(state.vpn==="vpn" && !v) return false;
+      if(state.vpn==="direct" && v) return false;
     }
-  }
-
-  function sourceSummary() {
-    const codes = [...new Set(samples.map((sample) => sample.src))];
-    if (codes.length === 0) return "无数据";
-    if (codes.length === 1) return sourceLabel(codes[0]);
-    return "混合来源（" + codes.map(sourceLabel).join(" / ") + "）";
-  }
-
-  function msptEstimated() {
-    return samples.some((sample) => sample.est);
-  }
-
-  function setStatus(message, isError = false) {
-    statusText.textContent = message;
-    statusEl.classList.toggle("error", !!isError);
-  }
-
-  function normalizeSample(raw) {
-    if (Array.isArray(raw)) {
-      return {
-        t: Number(raw[0]),
-        tps: Number(raw[1]),
-        mspt: Number(raw[2]),
-        src: typeof raw[3] === "string" ? raw[3] : "estimated",
-        est: !!raw[4]
-      };
+    if(state.q){
+      const q=state.q.toLowerCase();
+      if(!(name.toLowerCase().includes(q)||dom.toLowerCase().includes(q)||desc.toLowerCase().includes(q)||CATS[cat].includes(state.q))) return false;
     }
-    if (!raw || typeof raw !== "object") return null;
-    let t = Number(raw.t ?? raw.second ?? raw.time ?? raw.timestamp);
-    if (t > 1e12) t = t / 1000;
-    const tps = Number(raw.tps);
-    const mspt = Number(raw.mspt);
-    if (!Number.isFinite(t) || !Number.isFinite(tps) || !Number.isFinite(mspt)) return null;
-    return {
-      t,
-      tps,
-      mspt,
-      src: typeof raw.src === "string" ? raw.src : (typeof raw.source === "string" ? raw.source : "estimated"),
-      est: !!(raw.est ?? raw.msptEst ?? raw.msptEstimated)
-    };
-  }
-
-  function ingest(payload, name) {
-    const list = Array.isArray(payload) ? payload : payload && payload.samples;
-    if (!Array.isArray(list) || list.length === 0) {
-      throw new Error("文件里没有 samples 数组，或采样为空。");
-    }
-    const parsed = list.map(normalizeSample).filter(Boolean);
-    if (parsed.length === 0) {
-      throw new Error("采样格式不正确：需要 t/tps/mspt 字段。");
-    }
-    parsed.sort((a, b) => a.t - b.t);
-    allSamples = parsed;
-    fileName = name || "未命名数据";
-    serverName = (payload && !Array.isArray(payload) && payload.server) ? String(payload.server) : "";
-    const hint = Number(payload && !Array.isArray(payload) ? payload.rangeHint : 0) || 3600;
-    rangeMode = String(hint);
-    if (!["60", "300", "600", "1800", "3600"].includes(rangeMode)) {
-      rangeMode = "3600";
-    }
-    applyRangeMode(rangeMode, false);
-    controls.classList.remove("hidden");
-    setStatus(`已载入 ${parsed.length.toLocaleString()} 个采样 · ${fileName}`);
-    updateRangeButtons();
-  }
-
-  function rangeSeconds(mode) {
-    if (mode === "all") {
-      if (allSamples.length < 2) return 60;
-      return Math.max(60, Math.ceil(allSamples[allSamples.length - 1].t - allSamples[0].t) + 1);
-    }
-    if (mode === "custom") {
-      return Math.max(60, Math.min(24 * 60 * 60, Math.round((Number(customHours.value) || 0) * 3600 + (Number(customMinutes.value) || 0) * 60)));
-    }
-    return Number(mode) || 3600;
-  }
-
-  function dataStart() {
-    return allSamples.length ? allSamples[0].t : 0;
-  }
-
-  function dataEnd() {
-    return allSamples.length ? allSamples[allSamples.length - 1].t : 0;
-  }
-
-  function dataSpan() {
-    return Math.max(1, dataEnd() - dataStart());
-  }
-
-  function minViewSpan() {
-    return Math.min(10, dataSpan());
-  }
-
-  function refreshViewSamples() {
-    samples = allSamples.filter((sample) => sample.t >= viewStart && sample.t <= viewEnd);
-  }
-
-  function applyView(start, end, manualZoom, redraw = true) {
-    const totalSpan = dataSpan();
-    const span = Math.max(minViewSpan(), Math.min(totalSpan, end - start));
-    const first = dataStart();
-    const last = dataEnd();
-    let nextStart = start;
-    if (nextStart < first) nextStart = first;
-    if (nextStart + span > last) nextStart = last - span;
-    nextStart = Math.max(first, nextStart);
-    viewStart = nextStart;
-    viewEnd = Math.min(last, nextStart + span);
-    userZoomed = !!manualZoom && span < totalSpan - 0.5;
-    hoverIndex = -1;
-    tooltip.classList.remove("show");
-    refreshViewSamples();
-    updateZoomInfo();
-    updateRangeButtons();
-    if (redraw) {
-      draw();
-      drawStatTexts();
-    }
-  }
-
-  function applyRangeMode(mode, redraw = true) {
-    rangeMode = mode;
-    activeRange = rangeSeconds(mode);
-    liveFollow = true;
-    const end = dataEnd();
-    const start = end - Math.min(activeRange, dataSpan());
-    customRow.classList.toggle("hidden", mode !== "custom");
-    applyView(start, end, false, redraw);
-  }
-
-  function zoomTime(factor, anchor) {
-    if (!allSamples.length) return;
-    if (liveMode) liveFollow = false;
-    const span = Math.max(1, viewEnd - viewStart);
-    const totalSpan = dataSpan();
-    let nextSpan = Math.max(minViewSpan(), Math.min(totalSpan, span * factor));
-    if (Math.abs(nextSpan - totalSpan) < 0.5) nextSpan = totalSpan;
-    const ratio = Math.max(0, Math.min(1, (anchor - viewStart) / span));
-    let nextStart = anchor - ratio * nextSpan;
-    applyView(nextStart, nextStart + nextSpan, true, true);
-  }
-
-  function panTime(deltaSeconds) {
-    if (!allSamples.length) return;
-    if (liveMode) liveFollow = false;
-    applyView(viewStart + deltaSeconds, viewEnd + deltaSeconds, true, true);
-  }
-
-  function updateZoomInfo() {
-    if (!allSamples.length) {
-      zoomInfo.textContent = "滚轮缩放 · 按住左键拖动平移";
-      return;
-    }
-    const span = Math.max(1, Math.round(viewEnd - viewStart));
-    const windowText = `窗口 ${timeFull(viewStart)} – ${timeFull(viewEnd)} · ${formatDuration(span)}`;
-    if (liveMode && !liveFollow) {
-      zoomInfo.textContent = `实时已暂停跟随 · ${windowText} · 点“重置”恢复实时`;
-    } else if (liveMode) {
-      zoomInfo.textContent = `实时跟随 · ${windowText} · 滚轮缩放会暂停跟随`;
-    } else if (userZoomed) {
-      zoomInfo.textContent = `${windowText} · 滚轮继续缩放 / 拖动平移`;
-    } else {
-      zoomInfo.textContent = "滚轮缩放 · 按住左键拖动平移";
-    }
-  }
-
-  function formatDuration(seconds) {
-    const total = Math.max(1, Math.round(seconds));
-    const h = Math.floor(total / 3600);
-    const m = Math.floor((total % 3600) / 60);
-    const s = total % 60;
-    if (h > 0) return `${h} 小时 ${m} 分钟`;
-    if (m > 0) return `${m} 分 ${s} 秒`;
-    return `${s} 秒`;
-  }
-
-  function updateRangeButtons() {
-    rangeRow.querySelectorAll(".range-btn").forEach((button) => {
-      button.classList.toggle("active", !userZoomed && button.dataset.range === rangeMode);
-    });
-  }
-
-  function statsForRange() {
-    if (samples.length === 0) {
-      return { currentTps: NaN, peakTps: NaN, avgTps: NaN, peakMspt: NaN, avgMspt: NaN, count: 0 };
-    }
-    let peakTps = -Infinity, peakMspt = -Infinity, sumTps = 0, sumMspt = 0;
-    for (const sample of samples) {
-      peakTps = Math.max(peakTps, sample.tps);
-      peakMspt = Math.max(peakMspt, sample.mspt);
-      sumTps += sample.tps;
-      sumMspt += sample.mspt;
-    }
-    const last = samples[samples.length - 1];
-    return {
-      currentTps: last.tps,
-      currentMspt: last.mspt,
-      peakTps,
-      avgTps: sumTps / samples.length,
-      peakMspt,
-      avgMspt: sumMspt / samples.length,
-      count: samples.length
-    };
-  }
-
-  function niceMsptAxis(peak) {
-    if (!Number.isFinite(peak) || peak <= 0) return 100;
-    const steps = [100, 150, 200, 300, 400, 500, 600, 800, 1000, 1500, 2000, 2500, 3000, 4000, 5000, 7500, 10000, 15000, 20000, 30000, 60000];
-    for (const step of steps) if (peak <= step) return step;
-    return 60000;
-  }
-
-  function bucketize() {
-    const start = viewStart;
-    const end = viewEnd;
-    const span = Math.max(1, end - start);
-    if (samples.length === 0) {
-      return { buckets: [], bucketSeconds: 1, start, end, axis: 100 };
-    }
-    const rawBucket = Math.max(1, Math.ceil(span / MAX_BUCKETS));
-    const bucketCount = Math.max(1, Math.ceil(span / rawBucket));
-    const buckets = Array.from({ length: bucketCount }, (_, index) => ({
-      start: start + index * rawBucket,
-      end: Math.min(end, start + (index + 1) * rawBucket - 1),
-      peakTps: NaN, avgTps: NaN, peakMspt: NaN, avgMspt: NaN, count: 0
-    }));
-    for (const sample of samples) {
-      if (sample.t < start || sample.t > end) continue;
-      const index = Math.max(0, Math.min(bucketCount - 1, Math.floor((sample.t - start) / rawBucket)));
-      const bucket = buckets[index];
-      if (bucket.count === 0) {
-        bucket.peakTps = sample.tps;
-        bucket.peakMspt = sample.mspt;
-      } else {
-        bucket.peakTps = Math.max(bucket.peakTps, sample.tps);
-        bucket.peakMspt = Math.max(bucket.peakMspt, sample.mspt);
-      }
-      bucket.count += 1;
-      bucket.avgTps = (Number.isFinite(bucket.avgTps) ? bucket.avgTps * (bucket.count - 1) : 0) / bucket.count + sample.tps / bucket.count;
-      bucket.avgMspt = (Number.isFinite(bucket.avgMspt) ? bucket.avgMspt * (bucket.count - 1) : 0) / bucket.count + sample.mspt / bucket.count;
-    }
-    return {
-      buckets,
-      bucketSeconds: rawBucket,
-      start,
-      end,
-      axis: niceMsptAxis(statsForRange().peakMspt)
-    };
-  }
-
-  function draw() {
-    drawQueued = false;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, W, H);
-    const bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, "#0c1219");
-    bg.addColorStop(1, "#111b26");
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, W, H);
-
-    ctx.fillStyle = COLORS.text;
-    ctx.font = '700 34px "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif';
-    ctx.fillText("服务器 TPS / MSPT 峰值图", 64, 66);
-
-    const visibleSpan = Math.max(1, viewEnd - viewStart);
-    const rangeText = userZoomed
-      ? `缩放窗口 ${timeFull(viewStart)} – ${timeFull(viewEnd)}（${formatDuration(visibleSpan)}）`
-      : rangeMode === "all" ? "全部数据" : rangeMode === "custom"
-        ? `最近 ${Math.floor(activeRange / 3600)} 小时 ${Math.round((activeRange % 3600) / 60)} 分钟`
-        : `最近 ${labelForRange(activeRange)}`;
-    ctx.fillStyle = COLORS.muted;
-    ctx.font = '400 17px "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif';
-    const subtitle = `范围：${rangeText}    数据源：${sourceSummary()}    文件：${fileName}${serverName ? "    服务器：" + serverName : ""}`;
-    ctx.fillText(ellipsis(subtitle, 1440, ctx), 66, 98);
-
-    const stats = statsForRange();
-    drawStatCard(64, 122, 350, 78, "当前 TPS", fmt(stats.currentTps), COLORS.green);
-    drawStatCard(434, 122, 350, 78, "峰值 / 平均 TPS", `${fmt(stats.peakTps)} / ${fmt(stats.avgTps)}`, COLORS.blue);
-    drawStatCard(804, 122, 350, 78, "峰值 MSPT", Number.isFinite(stats.peakMspt) ? `${fmt(stats.peakMspt)} ms` : "--", COLORS.orange);
-    drawStatCard(1174, 122, 362, 78, "采样点", stats.count.toLocaleString(), COLORS.yellow);
-
-    const state = bucketize();
-    chartState = state;
-    const panelX = 60, panelY = 228, panelW = 1480, panelH = 566;
-    ctx.fillStyle = COLORS.panel;
-    roundRect(panelX, panelY, panelW, panelH, 14);
-    ctx.fill();
-    ctx.strokeStyle = COLORS.panelBorder;
-    ctx.lineWidth = 1.2;
-    roundRect(panelX, panelY, panelW, panelH, 14);
-    ctx.stroke();
-
-    const plotL = panelX + 88, plotR = panelX + panelW - 92;
-    const plotT = panelY + 82, plotB = panelY + panelH - 62;
-    ctx.fillStyle = COLORS.text;
-    ctx.font = '400 16px "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif';
-    ctx.fillText("TPS 峰值（柱）", plotL, panelY + 32);
-    ctx.fillStyle = COLORS.green;
-    roundRect(plotL + 128, panelY + 20, 12, 12, 3);
-    ctx.fill();
-    ctx.fillStyle = COLORS.muted;
-    ctx.fillText("≤20 TPS", plotL + 146, panelY + 32);
-
-    ctx.fillStyle = COLORS.text;
-    ctx.fillText("MSPT（折线）", plotR - 240, panelY + 32);
-    ctx.strokeStyle = COLORS.orange;
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(plotR - 130, panelY + 26);
-    ctx.lineTo(plotR - 100, panelY + 26);
-    ctx.stroke();
-    ctx.fillStyle = COLORS.muted;
-    ctx.fillText("ms", plotR - 93, panelY + 32);
-
-    if (!samples.length) {
-      ctx.fillStyle = COLORS.muted;
-      ctx.font = '700 24px "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif';
-      centerText("等待数据…", (plotL + plotR) / 2, (plotT + plotB) / 2);
-      ctx.font = '400 16px "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif';
-      centerText("把游戏导出的 JSON 拖入上方区域", (plotL + plotR) / 2, (plotT + plotB) / 2 + 34);
-      drawFooter();
-      return;
-    }
-
-    const msptAxis = state.axis;
-    ctx.font = '400 14px "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif';
-    for (let i = 0; i <= 4; i++) {
-      const ratio = i / 4;
-      const y = Math.round(plotB - ratio * (plotB - plotT));
-      ctx.strokeStyle = COLORS.grid;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(plotL, y);
-      ctx.lineTo(plotR, y);
-      ctx.stroke();
-      ctx.fillStyle = COLORS.muted;
-      const tpsLabel = String(Math.round(TPS_MAX * ratio));
-      ctx.fillText(tpsLabel, plotL - ctx.measureText(tpsLabel).width - 12, y + 5);
-      const msLabel = String(Math.round(msptAxis * ratio));
-      ctx.fillText(msLabel, plotR + 12, y + 5);
-    }
-    ctx.fillStyle = COLORS.muted;
-    ctx.fillText("TPS", plotL - 54, plotT - 18);
-    ctx.fillText("MSPT", plotR + 12, plotT - 18);
-
-    const count = state.buckets.length;
-    const slot = (plotR - plotL) / count;
-    const barW = Math.max(1, Math.floor(slot * 0.68));
-    for (let i = 0; i < count; i++) {
-      const bucket = state.buckets[i];
-      if (!bucket.count) continue;
-      const x = Math.floor(plotL + i * slot + (slot - barW) / 2);
-      const h = Math.max(1, Math.round(Math.min(bucket.peakTps, TPS_MAX) / TPS_MAX * (plotB - plotT)));
-      ctx.fillStyle = tpsColor(bucket.peakTps);
-      ctx.fillRect(x, plotB - h, barW, h);
-    }
-
-    drawBudget(plotL, plotR, plotT, plotB, msptAxis);
-
-    ctx.strokeStyle = COLORS.orange;
-    ctx.lineWidth = 2.6;
-    ctx.lineJoin = "round";
-    ctx.lineCap = "round";
-    let started = false;
-    let lastX = 0, lastY = 0;
-    for (let i = 0; i < count; i++) {
-      const bucket = state.buckets[i];
-      if (!bucket.count) { started = false; continue; }
-      const x = Math.floor(plotL + i * slot + slot / 2);
-      const y = Math.round(plotB - Math.min(bucket.avgMspt, msptAxis) / msptAxis * (plotB - plotT));
-      if (started) {
-        ctx.beginPath();
-        ctx.moveTo(lastX, lastY);
-        ctx.lineTo(x, y);
-        ctx.stroke();
-      }
-      started = true;
-      lastX = x;
-      lastY = y;
-    }
-    if (count <= 80) {
-      ctx.fillStyle = COLORS.orange;
-      for (let i = 0; i < count; i++) {
-        const bucket = state.buckets[i];
-        if (!bucket.count) continue;
-        const x = Math.floor(plotL + i * slot + slot / 2);
-        const y = Math.round(plotB - Math.min(bucket.avgMspt, msptAxis) / msptAxis * (plotB - plotT));
-        ctx.beginPath();
-        ctx.arc(x, y, 2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    if (hoverIndex >= 0 && hoverIndex < count && state.buckets[hoverIndex].count) {
-      const x = Math.floor(plotL + hoverIndex * slot);
-      ctx.fillStyle = "rgba(255,255,255,.10)";
-      ctx.fillRect(x, plotT, Math.max(2, Math.ceil(slot)), plotB - plotT);
-    }
-
-    ctx.font = '400 14px "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif';
-    ctx.fillStyle = COLORS.muted;
-    const span = Math.max(1, state.end - state.start);
-    const useShort = span >= 600;
-    for (let i = 0; i <= 5; i++) {
-      const t = state.start + Math.round(span * (i / 5));
-      const label = useShort ? timeShort(t) : timeFull(t);
-      const x = Math.round(plotL + (plotR - plotL) * (i / 5));
-      const w = ctx.measureText(label).width;
-      ctx.fillText(label, Math.max(plotL, Math.min(plotR - w, x - w / 2)), plotB + 28);
-    }
-
-    drawFooter();
-  }
-
-  function drawStatCard(x, y, w, h, label, value, accent) {
-    ctx.fillStyle = "#182432";
-    roundRect(x, y, w, h, 10);
-    ctx.fill();
-    ctx.fillStyle = accent + "99";
-    ctx.fillRect(x, y + 14, 4, h - 28);
-    ctx.fillStyle = COLORS.muted;
-    ctx.font = '400 14px "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif';
-    ctx.fillText(label, x + 18, y + 26);
-    ctx.fillStyle = accent;
-    ctx.font = '700 28px "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif';
-    ctx.fillText(value, x + 18, y + 60);
-  }
-
-  function drawBudget(left, right, top, bottom, axis) {
-    if (axis < 50) return;
-    const y = Math.round(bottom - 50 / axis * (bottom - top));
-    ctx.strokeStyle = "rgba(242,153,74,.72)";
-    ctx.lineWidth = 1;
-    ctx.setLineDash([7, 6]);
-    ctx.beginPath();
-    ctx.moveTo(left, y);
-    ctx.lineTo(right, y);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    const labelY = Math.max(top + 12, y - 6);
-    ctx.fillStyle = "rgba(16,25,35,.88)";
-    ctx.fillRect(right - 92, labelY - 12, 86, 15);
-    ctx.fillStyle = COLORS.orange;
-    ctx.font = '400 12px "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif';
-    ctx.fillText("50 ms 预算", right - 88, labelY);
-  }
-
-  function drawFooter() {
-    ctx.fillStyle = COLORS.muted;
-    ctx.font = '400 14px "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif';
-    const note = msptEstimated()
-      ? "数据源：" + sourceSummary() + "；MSPT 为 tick 间隔估算，仅供参考"
-      : "数据源：" + sourceSummary() + "；TPS / MSPT 为服务器或单机实测";
-    ctx.fillText(note, 64, 852);
-    ctx.fillText("TPSGraph · 每秒采样 · 峰值图", 1215, 852);
-  }
-
-  function drawStatTexts() {
-    sourceNote.textContent = "数据源：" + sourceSummary();
-  }
-
-  function scheduleDraw() {
-    if (drawQueued) return;
-    drawQueued = true;
-    requestAnimationFrame(() => {
-      draw();
-      drawStatTexts();
-    });
-  }
-
-  function ellipsis(text, maxWidth, context) {
-    if (context.measureText(text).width <= maxWidth) return text;
-    let cut = text;
-    while (cut.length > 0 && context.measureText(cut + "…").width > maxWidth) cut = cut.slice(0, -1);
-    return cut + "…";
-  }
-
-  function roundRect(x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.roundRect(x, y, w, h, r);
-  }
-
-  function centerText(text, x, y) {
-    ctx.fillText(text, x - ctx.measureText(text).width / 2, y);
-  }
-
-  function labelForRange(seconds) {
-    if (seconds === 60) return "1 分钟";
-    if (seconds === 300) return "5 分钟";
-    if (seconds === 600) return "10 分钟";
-    if (seconds === 1800) return "30 分钟";
-    if (seconds === 3600) return "1 小时";
-    const h = Math.floor(seconds / 3600);
-    const m = Math.round((seconds % 3600) / 60);
-    return `${h > 0 ? h + " 小时 " : ""}${m} 分钟`;
-  }
-
-  function showTooltip(event) {
-    if (!chartState || !samples.length) {
-      tooltip.classList.remove("show");
-      return;
-    }
-    const rect = canvas.getBoundingClientRect();
-    const x = (event.clientX - rect.left) / rect.width * W;
-    const y = (event.clientY - rect.top) / rect.height * H;
-    const plotL = 60 + 88, plotR = 60 + 1480 - 92;
-    const plotT = 228 + 82, plotB = 228 + 566 - 62;
-    if (x < plotL || x >= plotR || y < plotT || y > plotB + 1) {
-      hideTooltip();
-      return;
-    }
-    const count = chartState.buckets.length;
-    const slot = (plotR - plotL) / count;
-    const index = Math.max(0, Math.min(count - 1, Math.floor((x - plotL) / slot)));
-    const bucket = chartState.buckets[index];
-    if (!bucket || !bucket.count) {
-      hideTooltip();
-      return;
-    }
-    if (hoverIndex !== index) {
-      hoverIndex = index;
-      scheduleDraw();
-    }
-    const start = timeFull(bucket.start);
-    const end = timeFull(bucket.end);
-    const timeLabel = bucket.start === bucket.end ? start : `${start} – ${end}`;
-    tooltip.innerHTML = `
-      <div class="tt-time">${escapeHtml(timeLabel)}</div>
-      <div class="tt-row"><span>TPS 峰值</span><span class="tps">${bucket.peakTps.toFixed(1)}</span></div>
-      <div class="tt-row"><span>TPS 平均</span><span>${bucket.avgTps.toFixed(1)}</span></div>
-      <div class="tt-row"><span>MSPT 峰值</span><span class="mspt">${bucket.peakMspt.toFixed(1)} ms</span></div>
-      <div class="tt-row"><span>MSPT 平均</span><span>${bucket.avgMspt.toFixed(1)} ms</span></div>
-      <div class="tt-row"><span>采样点</span><span>${bucket.count}</span></div>
-      <div class="tt-note">${escapeHtml(sourceSummary())}${msptEstimated() ? " · MSPT 含估算" : ""}</div>
-    `;
-    tooltip.classList.add("show");
-    const wrapRect = chartWrap.getBoundingClientRect();
-    let left = event.clientX - wrapRect.left + 16;
-    let top = event.clientY - wrapRect.top + 16;
-    if (left + 230 > wrapRect.width) left = event.clientX - wrapRect.left - 230;
-    if (top + 165 > wrapRect.height) top = event.clientY - wrapRect.top - 165;
-    tooltip.style.left = Math.max(8, left) + "px";
-    tooltip.style.top = Math.max(8, top) + "px";
-  }
-
-  function hideTooltip() {
-    tooltip.classList.remove("show");
-    if (hoverIndex !== -1) {
-      hoverIndex = -1;
-      scheduleDraw();
-    }
-  }
-
-  function loadText(text, name) {
-    let payload;
-    try {
-      payload = JSON.parse(text);
-    } catch (error) {
-      throw new Error("JSON 解析失败：" + error.message);
-    }
-    ingest(payload, name);
-    requestAnimationFrame(() => {
-      draw();
-      drawStatTexts();
-    });
-  }
-
-  function loadFile(file) {
-    if (!file) return;
-    if (file.size > 50 * 1024 * 1024) {
-      setStatus("文件过大，最大支持 50MB。", true);
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        loadText(String(reader.result), file.name);
-        setStatus(`已载入 ${allSamples.length.toLocaleString()} 个采样 · ${file.name}`);
-      } catch (error) {
-        setStatus(error.message, true);
-      }
-    };
-    reader.onerror = () => setStatus("读取文件失败。", true);
-    reader.readAsText(file);
-  }
-
-  function makeDemo() {
-    const end = Math.floor(Date.now() / 1000);
-    const list = [];
-    for (let i = 3600; i >= 0; i--) {
-      const t = end - i;
-      let tps = 19.7 + Math.sin(i / 37) * 0.25;
-      let mspt = 6 + Math.sin(i / 19) * 1.7;
-      if (i > 720 && i < 840) {
-        tps = 0.4 + Math.random() * 0.2;
-        mspt = 2800 + Math.random() * 400;
-      } else if (i > 240 && i < 330) {
-        tps = 7 + Math.random() * 3;
-        mspt = 70 + Math.random() * 40;
-      }
-      list.push({ t, tps: Math.round(tps * 100) / 100, mspt: Math.round(mspt * 100) / 100, src: "bossbar", est: false });
-    }
-    ingest({
-      format: "tpsgraph-history",
-      version: 1,
-      server: "demo.example.net",
-      rangeHint: 3600,
-      samples: list
-    }, "示例数据（BossBar）");
-    requestAnimationFrame(() => {
-      draw();
-      drawStatTexts();
-    });
-  }
-
-  function appendLiveSample(raw) {
-    const sample = normalizeSample(raw);
-    if (!sample) return;
-    if (!allSamples.length) {
-      liveFollow = true;
-      ingest({ server: serverName || "实时数据", rangeHint: 600, samples: [raw] }, "实时数据");
-      setStatus(`实时已连接 · ${serverName || "服务器"} · 每秒更新`);
-      return;
-    }
-    const lastT = allSamples[allSamples.length - 1].t;
-    if (sample.t <= lastT) return;
-    allSamples.push(sample);
-    if (!liveFollow) {
-      return;
-    }
-    const span = Math.max(1, viewEnd - viewStart);
-    viewEnd = sample.t;
-    viewStart = rangeMode === "all" ? dataStart() : Math.max(dataStart(), viewEnd - span);
-    refreshViewSamples();
-    updateZoomInfo();
-    draw();
-    drawStatTexts();
-  }
-
-  function connectLive() {
-    liveBadge.classList.remove("hidden");
-    setStatus("正在连接实时数据…");
-    liveSource = new EventSource("/api/stream");
-    liveSource.addEventListener("snapshot", (event) => {
-      try {
-        const payload = JSON.parse(event.data);
-        liveFollow = true;
-        if (Array.isArray(payload.samples) && payload.samples.length > 0) {
-          ingest({ ...payload, rangeHint: 600 }, "实时数据");
-          requestAnimationFrame(() => {
-            draw();
-            drawStatTexts();
-          });
-          setStatus(`实时已连接 · ${payload.server || "服务器"} · 每秒更新`);
-          document.title = `TPSGraph 实时 · ${payload.server || "Minecraft"}`;
-        } else {
-          serverName = payload.server || "";
-          setStatus("实时已连接，等待游戏开始上传…");
-        }
-      } catch (error) {
-        setStatus("实时数据格式错误：" + error.message, true);
-      }
-    });
-    liveSource.addEventListener("sample", (event) => {
-      try {
-        const payload = JSON.parse(event.data);
-        appendLiveSample(payload.sample || payload);
-      } catch (error) {
-        setStatus("实时数据格式错误：" + error.message, true);
-      }
-    });
-    liveSource.onerror = () => {
-      setStatus("实时连接断开，正在自动重连…", true);
-    };
-  }
-
-  function exportPng() {
-    canvas.toBlob((blob) => {
-      if (!blob) return;
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = `TPSGraph_preview_${stamp()}.png`;
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(link.href), 5000);
-    }, "image/png");
-  }
-
-  chooseBtn.addEventListener("click", () => fileInput.click());
-  dropzone.addEventListener("click", () => fileInput.click());
-  dropzone.addEventListener("keydown", (event) => {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      fileInput.click();
-    }
+    return true;
   });
-  fileInput.addEventListener("change", () => loadFile(fileInput.files && fileInput.files[0]));
-  saveBtn.addEventListener("click", exportPng);
-  demoBtn.addEventListener("click", makeDemo);
+  list.sort((a,b)=> state.sort==="name" ? a[0].localeCompare(b[0]) : (b[5]-a[5]));
+  grid.innerHTML = list.map(t=>{
+    const [name,dom,desc,cat,price,r]=t;
+    const url = /^https?:\/\//.test(dom)?dom:"https://"+dom;
+    return `<a class="card" href="${esc(url)}" target="_blank" rel="noopener">
+      <div class="head">
+        <div class="fav" style="background:${catColor(cat)}">${esc((name.match(/[a-zA-Z]/)?(name.replace(/[^a-zA-Z]/g,'')[0]||name[0]):name[0])).toUpperCase()}<img class="fi" src="${FAV_SVCS[0](hostOf(dom))}" data-host="${esc(hostOf(dom))}" data-n="0" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="favFail(this)"></div>
+        <div>
+          <div class="name">${esc(name)}</div>
+          <div class="domain">${esc(dom)}</div>
+        </div>
+      </div>
+      <div class="desc">${esc(desc)}</div>
+      <div class="foot">
+        <span class="badge ${price}">${PRICE[price]}</span>
+        <span class="badge ${needsVpn(dom)?"vpn-yes":"vpn-no"}">${needsVpn(dom)?"🔴 需代理":"🟢 可直连"}</span>
+        <span class="stars">${stars(r)}</span>
+      </div>
+      <div class="cat-tag"># ${CATS[cat]}</div>
+    </a>`;
+  }).join("");
+  $("#count").textContent = `共 ${list.length} 个工具` + (state.cat!=="all"?` · ${CATS[state.cat]}`:"") + (state.price!=="all"?` · ${PRICE[state.price]}`:"") + (state.vpn==="vpn"?" · 需科学上网":(state.vpn==="direct"?" · 国内可直连":""));
+  $("#empty").style.display = list.length?"none":"block";
+}
 
-  rangeRow.addEventListener("click", (event) => {
-    const button = event.target.closest(".range-btn");
-    if (!button) return;
-    const mode = button.dataset.range;
-    if (mode === "custom") {
-      rangeMode = "custom";
-      customRow.classList.remove("hidden");
-      updateRangeButtons();
-      return;
-    }
-    applyRangeMode(mode, true);
-    drawStatTexts();
-  });
-
-  applyCustomBtn.addEventListener("click", () => {
-    rangeMode = "custom";
-    activeRange = rangeSeconds("custom");
-    const end = dataEnd();
-    const start = end - Math.min(activeRange, dataSpan());
-    liveFollow = true;
-    customRow.classList.remove("hidden");
-    applyView(start, end, false, true);
-  });
-
-  zoomInBtn.addEventListener("click", () => {
-    if (!allSamples.length) return;
-    zoomTime(0.68, (viewStart + viewEnd) / 2);
-  });
-  zoomOutBtn.addEventListener("click", () => {
-    if (!allSamples.length) return;
-    zoomTime(1.45, (viewStart + viewEnd) / 2);
-  });
-  zoomResetBtn.addEventListener("click", () => {
-    if (!allSamples.length) return;
-    applyRangeMode(rangeMode, true);
-  });
-
-  canvas.addEventListener("wheel", (event) => {
-    if (!allSamples.length) return;
-    event.preventDefault();
-    const rect = canvas.getBoundingClientRect();
-    const x = (event.clientX - rect.left) / rect.width * W;
-    const plotL = 148;
-    const plotR = 1448;
-    const ratio = Math.max(0, Math.min(1, (x - plotL) / (plotR - plotL)));
-    const anchor = viewStart + ratio * Math.max(1, viewEnd - viewStart);
-    zoomTime(event.deltaY < 0 ? 0.78 : 1.28, anchor);
-  }, { passive: false });
-
-  canvas.addEventListener("mousedown", (event) => {
-    if (event.button !== 0 || !allSamples.length) return;
-    event.preventDefault();
-    dragging = true;
-    if (liveMode) liveFollow = false;
-    dragStartX = event.clientX;
-    dragStartViewStart = viewStart;
-    dragStartViewEnd = viewEnd;
-    canvas.style.cursor = "grabbing";
-    hideTooltip();
-  });
-
-  window.addEventListener("mousemove", (event) => {
-    if (!dragging || !allSamples.length) return;
-    const rect = canvas.getBoundingClientRect();
-    const dx = event.clientX - dragStartX;
-    const span = Math.max(1, dragStartViewEnd - dragStartViewStart);
-    const delta = -dx / rect.width * span;
-    applyView(dragStartViewStart + delta, dragStartViewEnd + delta, true, true);
-  });
-
-  window.addEventListener("mouseup", () => {
-    if (!dragging) return;
-    dragging = false;
-    canvas.style.cursor = "crosshair";
-  });
-
-  canvas.addEventListener("mousemove", (event) => {
-    if (dragging) return;
-    showTooltip(event);
-  });
-  canvas.addEventListener("mouseleave", () => {
-    if (!dragging) hideTooltip();
-  });
-
-  ["dragenter", "dragover"].forEach((name) => {
-    dropzone.addEventListener(name, (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      dropzone.classList.add("dragover");
-    });
-  });
-  ["dragleave", "drop"].forEach((name) => {
-    dropzone.addEventListener(name, (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      dropzone.classList.remove("dragover");
-    });
-  });
-  dropzone.addEventListener("drop", (event) => {
-    const file = event.dataTransfer.files && event.dataTransfer.files[0];
-    loadFile(file);
-  });
-  ["dragover", "drop"].forEach((name) => {
-    window.addEventListener(name, (event) => event.preventDefault());
-  });
-
-  // Extra actions in the footer area: keyboard shortcut and PNG saving.
-  window.addEventListener("keydown", (event) => {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
-      event.preventDefault();
-      exportPng();
-    }
-  });
-
-  draw();
-  drawStatTexts();
-  setStatus("等待数据文件…");
-
-  if (liveMode) {
-    connectLive();
-  } else if (params.get("demo") === "1") {
-    makeDemo();
-  }
-})();
+$("#total").textContent = TOOLS.length;
+buildChips();
+render();
 </script>
 </body>
 </html>
